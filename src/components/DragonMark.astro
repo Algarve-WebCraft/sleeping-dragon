@@ -1,0 +1,161 @@
+---
+import { round, xy, smoothPath as smooth } from "@scripts/smoothPath.js";
+
+const { awake = false, class: className } = Astro.props;
+
+const radius = 62;
+const tailAngle = -304;
+
+const polar = (angle, r) => {
+  const rad = (angle * Math.PI) / 180;
+  return [round(100 + r * Math.cos(rad)), round(100 + r * Math.sin(rad))];
+};
+
+const width = (angle) => {
+  if (angle > -30) return 18 + (6 * -angle) / 30;
+  const u = (-angle - 30) / (-tailAngle - 30);
+  return 24 * Math.pow(1 - u, 0.8) + 1.2;
+};
+const edge = (angle) => radius + width(angle) / 2;
+
+const outer = [];
+const inner = [];
+for (let angle = 0; angle >= tailAngle; angle -= 6) {
+  outer.push(polar(angle, edge(angle)));
+  inner.unshift(polar(angle, radius - width(angle) / 2));
+}
+const tip = polar(tailAngle - 6, radius);
+const bodyPath = `${smooth([...outer, tip])} ${smooth([tip, ...inner]).replace("M", "L")} Z`;
+
+const plateAngles = [];
+for (let angle = -26; angle >= -122; angle -= 12) plateAngles.push(angle);
+for (let angle = -220; angle >= -262; angle -= 10) plateAngles.push(angle);
+const plates = plateAngles.map((angle) => {
+  const base = edge(angle) - 0.5;
+  const apex = polar(angle - 3, base + width(angle) * 0.26 + 2.2);
+  return `M ${xy(polar(angle + 3, base))} L ${xy(apex)} L ${xy(polar(angle - 3, base))}`;
+});
+
+const wingRoot = polar(-128, edge(-128));
+const wingTips = [
+  [-158, 9],
+  [-176, 12],
+  [-194, 12],
+].map(([angle, lift]) => ({ angle, point: polar(angle, edge(angle) + lift), lift }));
+const wingFingers = wingTips.map(
+  ({ angle, point, lift }) =>
+    `M ${xy(wingRoot)} Q ${xy(polar((-128 + angle) / 2, edge(angle) + lift + 6))} ${xy(point)}`,
+);
+const bend = ([u, y]) => [round(u), round(y + (u * u) / 250)];
+const curve = (start, control, end) => `M ${xy(bend(start))} Q ${xy(bend(control))} ${xy(bend(end))}`;
+const headPath = smooth(
+  [
+    [0, -9],
+    [6, -12],
+    [13, -14.5],
+    [20, -14],
+    [26, -11.5],
+    [33, -8],
+    [39, -5.8],
+    [43, -2.8],
+    [45.5, 1.2],
+    [44.5, 5],
+    [40, 7.5],
+    [32, 11],
+    [22, 13.5],
+    [12, 12.2],
+    [5, 10],
+    [0, 9],
+  ].map(bend),
+);
+const eyeCentre = bend([22, -2.3]);
+const eyeTilt = round((Math.atan((2 * 22) / 250) * 180) / Math.PI);
+---
+
+<svg
+  class:list={["dragon", { "dragon--awake": awake }, className]}
+  viewBox="0 0 204 172"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g class="dragon__body">
+    <path class="dragon__ring" d={bodyPath}></path>
+    {plates.map((d) => (
+      <path class="dragon__plate" d={d} />
+    ))}
+    {wingFingers.map((d) => (
+      <path class="dragon__wing" d={d} />
+    ))}
+  </g>
+  <g class="dragon__head">
+    <g transform="translate(162 100) rotate(90)">
+      <path class="dragon__horn" d={curve([14, -14], [8, -25], [-3, -30])}></path>
+      <path class="dragon__horn" d={curve([8, -12.5], [0, -20], [-8, -22])}></path>
+      <path class="dragon__skull" d={headPath}></path>
+      <path class="dragon__eye-closed" d={curve([18, -2.5], [22, 0.8], [26, -2.2])}></path>
+      <g class="dragon__eye-open">
+        <path
+          class="dragon__eye-white"
+          d={`${curve([18, -2.5], [22, -6.5], [26, -2.2])} Q ${xy(bend([22, 1.5]))} ${xy(bend([18, -2.5]))} Z`}
+        ></path>
+        <ellipse
+          class="dragon__pupil"
+          cx={eyeCentre[0]}
+          cy={eyeCentre[1]}
+          rx="0.8"
+          ry="1.7"
+          transform={`rotate(${eyeTilt} ${xy(eyeCentre)})`}
+        ></ellipse>
+      </g>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .dragon {
+    display: block;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    .dragon__ring,
+    .dragon__skull,
+    .dragon__plate {
+      fill: currentColor;
+      stroke-width: 2;
+    }
+
+    .dragon__wing,
+    .dragon__horn {
+      stroke-width: 6;
+    }
+
+    .dragon__eye-closed {
+      stroke: var(--dragon-bg, var(--clr-velvet-20));
+      stroke-width: 3.5;
+    }
+
+    .dragon__eye-open {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scaleY(0);
+      transition: transform 0.5s ease;
+    }
+
+    .dragon__eye-white {
+      fill: var(--dragon-bg, var(--clr-velvet-20));
+      stroke: none;
+    }
+
+    .dragon__pupil {
+      fill: var(--clr-flame-10);
+      stroke: none;
+    }
+
+    &.dragon--awake .dragon__eye-open {
+      transform: scaleY(1);
+    }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+import DragonStage from "../DragonStage.astro";
+
+const { copy } = Astro.props;
+---
+
+<section class="hero-section cmp-velvet" aria-labelledby="hero-heading">
+  <div class="wrapper wrapper--wide hero__grid-container">
+    <div id="skip-link" class="hero__text-container">
+      <h1 id="hero-heading">{copy.title}</h1>
+      <p class="hero__lead">{copy.lead}</p>
+      <p class="hero__facts">{copy.facts}</p>
+    </div>
+    <DragonStage state="asleep" class="hero__stage" priority />
+  </div>
+</section>
+
+<style>
+  .hero-section {
+    --velvet-top: var(--clr-velvet-20);
+    --velvet-bottom: var(--clr-velvet-40);
+    --sheen-x: 70%;
+    --sheen: 0.16;
+    margin-top: calc(var(--header-height) * -1);
+    padding-top: var(--header-height);
+    padding-bottom: clamp(5rem, 9vw, 9rem);
+    overflow: clip;
+
+    @media (width > 56.25rem) {
+      display: grid;
+      align-items: center;
+      min-height: 100svh;
+    }
+
+    .hero__grid-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      @media (width > 56.25rem) {
+        grid-template-columns: repeat(12, 1fr);
+        column-gap: 1.5rem;
+        align-items: center;
+      }
+    }
+
+    .hero__text-container {
+      position: relative;
+      z-index: 1;
+
+      @media (width > 56.25rem) {
+        grid-column: 1 / span 6;
+        grid-row: 1;
+      }
+    }
+
+    .hero__stage {
+      width: min(118%, 34rem);
+      justify-self: center;
+      margin-block: -1rem -2rem;
+      translate: -5% 0;
+
+      @media (width <= 56.25rem) {
+        order: -1;
+      }
+
+      @media (width > 56.25rem) {
+        grid-column: 6 / -1;
+        grid-row: 1;
+        width: auto;
+        justify-self: stretch;
+        margin: 0 -8vw 0 -2vw;
+        translate: none;
+      }
+    }
+
+    h1 {
+      max-width: 11ch;
+      font-family: var(--ff-grenze-gotisch);
+      font-size: clamp(var(--fs-52), 7.4vw, var(--fs-128));
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-92);
+      text-shadow:
+        0 0 2px rgb(22 3 6 / 0.8),
+        0 0 36px rgb(255 120 50 / 0.35);
+    }
+
+    .hero__lead {
+      max-width: 50ch;
+      margin-top: 1.75rem;
+      font-size: var(--fs-20);
+    }
+
+    .hero__facts {
+      margin-top: 1.25rem;
+      font-style: italic;
+      color: var(--clr-gold-10);
+    }
+  }
+</style>

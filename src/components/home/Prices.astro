@@ -1,0 +1,506 @@
+---
+import { Image } from "astro:assets";
+import photo from "../../assets/images/prices-travel.jpg";
+import { smoothPath, round } from "@scripts/smoothPath.js";
+
+const { copy } = Astro.props;
+
+const km = (value) => 60 + value * 5.33;
+const towns = [
+  { name: "Sagres", km: 0, lift: 14 },
+  { name: "Aljezur", km: 8, lift: 88, inland: true },
+  { name: "Lagos", km: 33, lift: 2 },
+  { name: "Monchique", km: 45, lift: 78, inland: true },
+  { name: "Portimão", km: 50, lift: 4 },
+  { name: "Albufeira", km: 80, lift: 0 },
+  { name: "Loulé", km: 104, lift: 26, inland: true },
+  { name: "Faro", km: 113, lift: -8 },
+  { name: "Olhão", km: 122, lift: -4, above: true },
+  { name: "Tavira", km: 143, lift: 2 },
+  { name: "Vila Real de Santo António", short: "V. R. S. António", km: 165, lift: 6 },
+];
+const coastY = 120;
+const coast = [
+  [40, 134],
+  [km(0), coastY + 14],
+  [km(12), coastY + 2],
+  [km(33), coastY - 2],
+  [km(50), coastY - 4],
+  [km(66), coastY + 2],
+  [km(80), coastY],
+  [km(96), coastY + 6],
+  [km(113), coastY + 10],
+  [km(122), coastY + 4],
+  [km(143), coastY - 2],
+  [km(165), coastY - 6],
+  [960, coastY - 8],
+];
+const coastAt = (x) => {
+  const index = coast.findIndex(([px]) => px >= x);
+  const [x0, y0] = coast[Math.max(index - 1, 0)];
+  const [x1, y1] = coast[index];
+  return x1 === x0 ? y0 : y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+};
+const tall = ([x, y]) => [330 - y, x];
+const placed = towns.map((town) => {
+  const x = km(town.km);
+  const y = town.inland ? coastAt(x) - town.lift : coastAt(x) - 2;
+  return { ...town, x, y };
+});
+const boundary = km(80);
+const coastPath = smoothPath(coast);
+const realm = `M 40 134 L 40 10 L ${boundary} 10 L ${boundary} ${coastAt(boundary)} ${smoothPath(
+  coast.filter(([x]) => x <= boundary).reverse(),
+).replace("M", "L")} Z`;
+
+const caldeirao = [
+  [646, 62],
+  [676, 54],
+  [706, 66],
+  [738, 58],
+  [770, 68],
+];
+const wideHills = [[262, 80], [288, 74], [318, 82], [336, 66], ...caldeirao];
+const tallHills = [[250, 324], [270, 340], [244, 354], ...caldeirao.map(tall)];
+
+const ribbon = copy.zoneIncluded.length * 10 + 40;
+const sealEdge = smoothPath(
+  Array.from({ length: 37 }, (_, i) => {
+    const angle = (i / 36) * Math.PI * 2;
+    const radius = 30 + 1.6 * Math.sin(angle * 9) + 0.8 * Math.sin(angle * 4);
+    return [round(Math.cos(angle) * radius), round(Math.sin(angle) * radius)];
+  }),
+);
+
+const wide = {
+  ribbon: [273, 204],
+  seal: [723, 196],
+  serpent: [838, 208],
+  compass: [955, 190],
+};
+const narrow = {
+  ribbon: [40, 273],
+  seal: [55, 723],
+  serpent: [60, 862],
+  compass: [60, 50],
+};
+const clear = (point, boxes) =>
+  boxes.every(([x0, y0, x1, y1]) => point[0] < x0 || point[0] > x1 || point[1] < y0 || point[1] > y1);
+const wideWaves = [184, 218]
+  .flatMap((y, row) => Array.from({ length: 14 }, (_, i) => [70 + i * 68 + row * 34, y]))
+  .filter((point) =>
+    clear(point, [
+      [273 - ribbon / 2 - 40, 180, 273 + ribbon / 2 + 40, 230],
+      [675, 155, 770, 235],
+      [780, 190, 895, 230],
+      [915, 160, 1000, 230],
+    ]),
+  );
+const tallWaves = Array.from({ length: 16 }, (_, i) => [i % 2 ? 72 : 98, 70 + i * 58]).filter((point) =>
+  clear(point, [
+    [0, 0, 120, 95],
+    [0, 273 - ribbon / 2 - 40, 60, 273 + ribbon / 2 + 40],
+    [0, 680, 110, 770],
+    [0, 835, 120, 890],
+    [0, 915, 120, 960],
+  ]),
+);
+---
+
+<section id="prices" class="prices-section cmp-velvet" aria-labelledby="prices-heading">
+  <div class="wrapper wrapper--wide prices__grid-container">
+    <h2 id="prices-heading" class="cmp-main-heading" data-animate="slide-right">
+      {copy.title}
+    </h2>
+
+    <div class="prices__sheets-container" data-animate-group data-animate-stagger="0.12">
+      {copy.sheets.map((sheet) => (
+        <div class="prices__sheet-card cmp-paper" data-animate="slide-up">
+          <h3 class="cmp-small-heading">{sheet.players}</h3>
+          <svg class="prices__bases" viewBox={`0 0 ${sheet.count * 22} 22`} aria-hidden="true">
+            {Array.from({ length: sheet.count }, (_, index) => (
+              <circle cx={index * 22 + 11} cy="11" r="8" class:list={{ "is-optional": index === sheet.count - 1 }} />
+            ))}
+          </svg>
+          <p class="prices__amount">{sheet.price}</p>
+          <p class="prices__unit">{copy.unit}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="prices__terms-container">
+      <p>{copy.terms}</p>
+      <p>{copy.another}</p>
+      <p>{copy.companies}</p>
+    </div>
+
+    <div class="prices__photo-container cmp-paper cmp-photo" data-animate="fade-in">
+      <Image
+        src={photo}
+        alt={copy.alt}
+        width={720}
+        height={480}
+        fit="cover"
+        position="left"
+        format="webp"
+        layout="constrained"
+      />
+    </div>
+
+    <figure class="prices__travel-container" data-animate="slide-up">
+      <figcaption>{copy.travel}</figcaption>
+      <div class="prices__strip cmp-paper" role="img" aria-label={copy.travel}>
+        <svg class="prices__defs" width="0" height="0" aria-hidden="true">
+          <defs>
+            <linearGradient id="realm-wash" gradientUnits="userSpaceOnUse" x1="0" y1="134" x2="0" y2="10">
+              <stop offset="0" stop-color="#e2a948" stop-opacity="0.45"></stop>
+              <stop offset="1" stop-color="#e2a948" stop-opacity="0"></stop>
+            </linearGradient>
+            <symbol id="map-keep" overflow="visible">
+              <path d="M-6 0V-9H-7.5V-13.5H-5V-11.5H-2V-13.5H2V-11.5H5V-13.5H7.5V-9H6V0Z M-1.6 0V-3.6A1.6 1.6 0 0 1 1.6 -3.6V0"></path>
+              <path d="M0 -13.5V-20L5 -18.3L0 -16.6" fill="currentColor"></path>
+            </symbol>
+            <symbol id="map-hill" overflow="visible">
+              <path d="M-14 0L-3 -16L2 -9L6 -13L14 0"></path>
+              <path d="M-3 -16L0 -5M2 -9L4 -3M6 -13L9 -5" fill="none"></path>
+            </symbol>
+            <symbol id="map-wave" overflow="visible">
+              <path d="M-8 0Q-4 -5 0 0T8 0" fill="none"></path>
+            </symbol>
+            <symbol id="map-serpent" overflow="visible">
+              <path
+                d="M-44 4Q-40 -5 -34 -1M-28 4A8 8 0 0 1 -12 4M-6 4A7 7 0 0 1 8 4M14 4Q15 -14 26 -15Q32 -15 34 -10L26 -8"
+                fill="none"
+              ></path>
+              <circle cx="27" cy="-12" r="1.4" fill="currentColor"></circle>
+              <path d="M-46 9H-26M-10 9H12M16 9H36" fill="none"></path>
+            </symbol>
+            <symbol id="map-compass" overflow="visible">
+              <circle r="15" fill="none"></circle>
+              <path d="M0 0L-3 -3L0 -14Z M0 0L3 3L0 14Z M0 0L-3 3L-14 0Z M0 0L3 -3L14 0Z" fill="none"></path>
+              <path d="M0 0L3 -3L0 -25L-3 -3Z" fill="currentColor"></path>
+              <path d="M0 0L-3 3L0 25L3 3Z M0 0L3 3L25 0L3 -3Z M0 0L-3 -3L-25 0L-3 3Z"></path>
+            </symbol>
+          </defs>
+        </svg>
+
+        {[
+          { name: "wide", box: "0 0 1000 230", at: (point) => point, spots: wide, waves: wideWaves, hills: wideHills },
+          { name: "tall", box: "0 0 340 1000", at: tall, spots: narrow, waves: tallWaves, hills: tallHills },
+        ].map(({ name, box, at, spots, waves, hills }) => (
+          <svg class={`prices__strip-${name}`} viewBox={box} aria-hidden="true">
+            <g transform={name === "tall" ? "matrix(0 1 -1 0 330 0)" : undefined}>
+              <path d={realm} fill="url(#realm-wash)"></path>
+              <path d={coastPath} class="prices__ripple" transform="translate(0 7)"></path>
+              <path d={coastPath} class="prices__ripple prices__ripple--far" transform="translate(0 14)"></path>
+              <path d={coastPath} class="prices__coast"></path>
+              <path d={`M ${boundary} 8 V ${coastAt(boundary) - 2}`} class="prices__border"></path>
+            </g>
+            {waves.map(([x, y]) => (
+              <use href="#map-wave" x={x} y={y} class="prices__wave" />
+            ))}
+            {hills.map(([x, y]) => (
+              <use href="#map-hill" x={x} y={y} class="prices__glyph" />
+            ))}
+            <use href="#map-serpent" x={spots.serpent[0]} y={spots.serpent[1]} class="prices__line-glyph" />
+            <use
+              href="#map-compass"
+              class="prices__glyph"
+              transform={`translate(${spots.compass.join(" ")})${name === "tall" ? " rotate(90)" : ""}`}
+            />
+            {placed.map((town) => {
+              const [x, y] = at([town.x, town.y]);
+              const labelAbove = town.inland || (town.above && name === "wide");
+              const label =
+                name === "wide"
+                  ? [x, labelAbove ? y - 26 : y + 32]
+                  : town.inland
+                    ? [x + (x < 260 ? -10 : 10), y - 26]
+                    : [x - 16, y - 2];
+              const start = name === "tall" && town.inland && x < 260;
+              return (
+                <g>
+                  <use href="#map-keep" x={x} y={y} class="prices__glyph" />
+                  <text x={label[0]} y={label[1]} class:list={["prices__label", { "is-start": start }]}>
+                    {town.short ?? town.name}
+                  </text>
+                </g>
+              );
+            })}
+            <g
+              class="prices__ribbon"
+              transform={`translate(${spots.ribbon.join(" ")})${name === "tall" ? " rotate(-90)" : ""}`}
+            >
+              <path
+                d={`M ${-ribbon / 2 + 8} -6 H ${-ribbon / 2 - 20} L ${-ribbon / 2 - 11} 6 L ${-ribbon / 2 - 20} 18 H ${-ribbon / 2 + 8} Z M ${ribbon / 2 - 8} -6 H ${ribbon / 2 + 20} L ${ribbon / 2 + 11} 6 L ${ribbon / 2 + 20} 18 H ${ribbon / 2 - 8} Z`}
+                class="prices__ribbon-tail"
+              ></path>
+              <rect x={-ribbon / 2} y="-14" width={ribbon} height="26" rx="1"></rect>
+              <text y="6">{copy.zoneIncluded}</text>
+            </g>
+            <g class="prices__seal" transform={`translate(${spots.seal.join(" ")})`}>
+              <path d={`${sealEdge} Z`}></path>
+              <circle r="23"></circle>
+              <text y="6">{copy.zoneExtra}</text>
+            </g>
+          </svg>
+        ))}
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .prices-section {
+    --velvet-top: var(--clr-velvet-40);
+    --velvet-bottom: var(--clr-velvet-30);
+    --sheen-x: 75%;
+    --sun-x: -14px;
+    padding-block: clamp(5rem, 8vw + 1rem, 9rem);
+
+    .prices__grid-container {
+      display: grid;
+      gap: 2.5rem;
+
+      @media (width > 56.25rem) {
+        grid-template-columns: repeat(12, 1fr);
+        column-gap: 1.5rem;
+        row-gap: 3rem;
+      }
+    }
+
+    h2 {
+      @media (width > 56.25rem) {
+        grid-column: 1 / -1;
+        margin-bottom: 0;
+      }
+    }
+
+    .prices__sheets-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(0.75rem, 2vw, 1.5rem);
+      align-self: start;
+
+      @media (width > 56.25rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    .prices__terms-container {
+      display: grid;
+      gap: 1rem;
+      max-width: 52ch;
+
+      @media (width > 56.25rem) {
+        grid-column: 8 / -1;
+      }
+    }
+
+    .prices__photo-container {
+      @media (width <= 56.25rem) {
+        max-width: 30rem;
+      }
+
+      @media (width > 56.25rem) {
+        grid-column: 10 / -1;
+        grid-row: 3;
+        align-self: end;
+      }
+    }
+
+    .prices__travel-container {
+      @media (width > 56.25rem) {
+        grid-column: 1 / span 8;
+        grid-row: 3;
+        align-self: end;
+      }
+
+      figcaption {
+        max-width: 56ch;
+        margin-bottom: 1.25rem;
+      }
+    }
+  }
+
+  .prices__sheet-card {
+    padding: clamp(1rem, 3vw, 1.75rem);
+
+    h3 {
+      font-size: clamp(var(--fs-18), 2vw, var(--fs-24));
+    }
+
+    .prices__bases {
+      height: 1rem;
+      margin-top: 0.75rem;
+      fill: var(--clr-flame-10);
+
+      .is-optional {
+        fill: none;
+        stroke: var(--clr-flame-10);
+        stroke-width: 2;
+        stroke-dasharray: 3 3;
+      }
+    }
+
+    .prices__amount {
+      margin-top: 1rem;
+      font-family: var(--ff-grenze);
+      font-size: var(--fs-52);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-100);
+
+      @media (width > 37.5rem) {
+        font-size: var(--fs-80);
+      }
+    }
+
+    .prices__unit {
+      font-style: italic;
+    }
+  }
+
+  .prices__strip {
+    padding: clamp(0.75rem, 2.5vw, 1.5rem);
+
+    svg {
+      width: 100%;
+      overflow: visible;
+    }
+
+    .prices__defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
+
+    .prices__strip-wide {
+      @media (width <= 37.5rem) {
+        display: none;
+      }
+    }
+
+    .prices__strip-tall {
+      max-width: 21rem;
+      margin-inline: auto;
+
+      @media (width > 37.5rem) {
+        display: none;
+      }
+    }
+
+    .prices__coast {
+      fill: none;
+      stroke: #3b1a10;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+    }
+
+    .prices__ripple {
+      fill: none;
+      stroke: #3b1a10;
+      stroke-width: 1;
+      opacity: 0.45;
+    }
+
+    .prices__ripple--far {
+      opacity: 0.2;
+    }
+
+    .prices__border {
+      stroke: #b5361c;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 0.1 8;
+    }
+
+    .prices__glyph {
+      color: #b5361c;
+      fill: var(--clr-parchment-10);
+      stroke: #3b1a10;
+      stroke-width: 1.3;
+      stroke-linejoin: round;
+    }
+
+    .prices__wave,
+    .prices__line-glyph {
+      color: #3b1a10;
+      fill: none;
+      stroke: #3b1a10;
+      stroke-width: 1.3;
+      stroke-linecap: round;
+      opacity: 0.55;
+    }
+
+    .prices__line-glyph {
+      opacity: 0.8;
+    }
+
+    .prices__label {
+      font-family: var(--ff-grenze);
+      font-size: 21px;
+      font-weight: var(--fw-semibold);
+      fill: #3b1a10;
+      text-anchor: middle;
+      paint-order: stroke fill;
+      stroke: var(--clr-parchment-10);
+      stroke-width: 5px;
+      stroke-linejoin: round;
+    }
+
+    .prices__strip-tall .prices__label {
+      font-size: 22px;
+      text-anchor: end;
+
+      &.is-start {
+        text-anchor: start;
+      }
+    }
+
+    .prices__ribbon {
+      font-family: var(--ff-grenze);
+      font-size: 19px;
+      font-weight: var(--fw-semibold);
+      text-anchor: middle;
+
+      rect {
+        fill: #b5361c;
+        stroke: #3b1a10;
+        stroke-width: 1.3;
+      }
+
+      .prices__ribbon-tail {
+        fill: #8a2614;
+        stroke: #3b1a10;
+        stroke-width: 1.3;
+        stroke-linejoin: round;
+      }
+
+      text {
+        fill: var(--clr-parchment-10);
+      }
+    }
+
+    .prices__seal {
+      font-family: var(--ff-alegreya-sans);
+      font-size: 17px;
+      font-weight: var(--fw-bold);
+      text-anchor: middle;
+
+      path {
+        fill: #9c2414;
+        filter: drop-shadow(1px 2px 1px rgb(34 9 13 / 0.35));
+      }
+
+      circle {
+        fill: none;
+        stroke: #6e1a0e;
+        stroke-width: 1.5;
+      }
+
+      text {
+        fill: var(--clr-parchment-10);
+      }
+    }
+  }
+</style>

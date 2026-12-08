@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../home/Hero.astro";
+import About from "../home/About.astro";
+import DayRoute from "../home/DayRoute.astro";
+import Kit from "../home/Kit.astro";
+import DiceRoll from "../home/DiceRoll.astro";
+import Prices from "../home/Prices.astro";
+import Faq from "../home/Faq.astro";
+import Booking from "../home/Booking.astro";
+
+const { copy } = Astro.props;
+---
+
+<BaseLayout bodyClass="home" pageTitle={copy.meta.title} pageDescription={copy.meta.description} footer={false}>
+  <Hero copy={copy.hero} />
+  <About copy={copy.about} />
+  <DayRoute copy={copy.day} />
+  <Kit copy={copy.kit} />
+  <DiceRoll copy={copy.dice} />
+  <Prices copy={copy.prices} />
+  <Faq copy={copy.faq} />
+  <Booking copy={copy.book} />
+</BaseLayout>
+
+<script>
+  import { gsapOpeningHomeAnimations } from "@scripts/gsapHomeAnimations.js";
+
+  document.addEventListener("astro:page-load", () => {
+    gsapOpeningHomeAnimations();
+  });
+</script>

@@ -1,0 +1,254 @@
+---
+import Home from "../../components/pages/Home.astro";
+import { business } from "../../data/business.js";
+
+const { prices, players, times } = business;
+
+const copy = {
+  meta: {
+    title: "Sleeping Dragon | Um dia inteiro de D&D em sua casa no Algarve",
+    description: `O ${business.dm} conduz jogos de D&D 5e de um dia inteiro na sua casa, moradia ou casa de férias, em qualquer ponto do Algarve. Tudo incluído, para ${players.min} a ${players.max} jogadores. Principiantes bem-vindos.`,
+  },
+  hero: {
+    title: "Um dia inteiro de D&D, à sua mesa",
+    lead: "Vou à sua casa ou ao alojamento onde está de férias, em qualquer ponto do Algarve, e conduzo o jogo para si e para os seus amigos, da manhã ao fim da tarde. Levo tudo o que faz falta, e ninguém precisa de ter jogado antes.",
+    facts: `Para ${players.min} a ${players.max} jogadores, desde ${prices.small} € pelo dia.`,
+  },
+  about: {
+    title: "Quem vai conduzir o seu jogo",
+    paragraphs: [
+      `Conduzo jogos de D&D desde ${business.since}, começando com amigos em ${business.startedIn}. Faço jogos em inglês ou em português, e já tive mesas só de principiantes, famílias de férias, festas de aniversário e grupos que jogam juntos há vinte anos.`,
+      "O meu ponto forte é o ritmo. Mantenho a história a andar, garanto que a pessoa mais calada na ponta da mesa também tem o seu momento, e sei quando um combate já durou o suficiente.",
+    ],
+    alt: "O George de óculos de sol, t-shirt branca e avental às riscas, com as mãos na cintura diante de uma parede de pedra.",
+  },
+  day: {
+    title: "Como corre o dia",
+    intro:
+      "É assim que costuma correr um dia. Começamos às dez e acabamos por volta das seis, e a história pelo meio é escrita para o seu grupo, por isso o seu dia não vai ser exatamente assim.",
+    stops: [
+      {
+        time: times.arrive,
+        title: "Chego e monto tudo",
+        text: "Preciso de cerca de meia hora e da maior mesa que tiver para os mapas, o cenário, as miniaturas e a música, por isso é boa altura para pôr o café a fazer.",
+        label: "A sua porta",
+      },
+      {
+        time: times.sessionZero,
+        title: "Sessão zero",
+        text: "Conhecemos as personagens, explico as regras em cerca de quinze minutos e combinamos o que fica de fora, das aranhas a tudo o que seja demasiado sangrento.",
+        label: "A taberna",
+      },
+      {
+        time: times.adventure,
+        title: "Começa a aventura",
+        text: "Alguém contrata o grupo de aventureiros, e a partir daí a história segue o caminho que escolherem.",
+        label: "A estrada velha",
+      },
+      {
+        time: times.lunch,
+        title: "Descanso curto",
+        text: "Uma hora para almoçar. No jogo é um descanso curto, por isso as personagens também recuperam alguns pontos de vida. O almoço fica a seu cargo; a maioria dos grupos encomenda comida ou faz um grelhado.",
+        label: "Acampamento",
+      },
+      {
+        time: times.dungeon,
+        title: "A masmorra",
+        text: "Exploração, armadilhas, enigmas e combates, jogados em cenário 3D com miniaturas.",
+        label: "As ruínas submersas",
+      },
+      {
+        time: times.finale,
+        title: "O último combate",
+        text: "A grande cena para a qual o dia inteiro foi caminhando. O que lá espera depende da história, e há grupos que a ultrapassam com um truque ou um bom argumento, sem lutar.",
+        label: "A fortaleza",
+      },
+      {
+        time: times.epilogue,
+        title: "Epílogo",
+        text: "Descobrimos o que aconteceu às personagens. As fichas de personagem ficam convosco, e às seis e meia já arrumei tudo e já me fui embora.",
+        label: "Casa",
+      },
+    ],
+  },
+  kit: {
+    title: "Tudo o que é preciso para o dia vai comigo",
+    items: [
+      {
+        key: "adventure",
+        title: "A aventura",
+        text: "Escrita para o seu grupo. Quando marcar, diga-me do que gostam e eu construo a história à volta disso.",
+      },
+      {
+        key: "characters",
+        title: "Seis personagens prontas",
+        text: "Nível 3, cada uma numa ficha de uma página que mostra só o que precisa de saber. Ou traga as suas.",
+      },
+      {
+        key: "miniatures",
+        title: "Miniaturas pintadas",
+        text: "Uma para cada jogador, e tudo o que vão encontrar pelo caminho.",
+      },
+      {
+        key: "terrain",
+        title: "Cenário e mapas de batalha",
+        text: "Cenário 3D para a masmorra e para o combate final.",
+      },
+      {
+        key: "dice",
+        title: "Dados para todos",
+        text: "Um conjunto completo para cada um jogar, e um d20 para levar para casa.",
+      },
+      { key: "music", title: "Música e som", text: "Uma pequena coluna e uma playlist para cada cena." },
+      {
+        key: "handouts",
+        title: "Documentos de jogo",
+        text: "Mapas, cartas e pistas impressos para passar de mão em mão.",
+      },
+    ],
+    needTitle: "Da sua parte",
+    needText:
+      "Uma mesa onde caibam todos, uma cadeira para cada um e uma tomada para a minha coluna. O almoço é a única coisa que não levo.",
+    alt: "Dados poliédricos e duas miniaturas pintadas, um arqueiro e um guerreiro esqueleto, sobre o mapa impresso de uma vila.",
+  },
+  dice: {
+    title: "Nunca jogou? Isto é quase todo o jogo",
+    rule: "Quando a sua personagem tenta algo que pode correr mal, lança um dado de vinte faces e soma um bónus da sua ficha de personagem. Se o total igualar ou ultrapassar o número que eu tiver definido, consegue.",
+    scenarios: [
+      { text: "Tenta escalar o muro do porto. O seu bónus é +3 e precisa de 13.", bonus: 3, target: 13 },
+      { text: "Tenta convencer o guarda a deixá-lo passar. O seu bónus é +5 e precisa de 15.", bonus: 5, target: 15 },
+      {
+        text: "Tenta saltar a tempo de escapar ao portão que cai. O seu bónus é +2 e precisa de 12.",
+        bonus: 2,
+        target: 12,
+      },
+    ],
+    roll: "Lançar o d20",
+    rollAgain: "Lançar outra vez",
+    results: {
+      success: "Saiu {roll}. Mais {bonus}, dá {total} contra os {target} de que precisava. Consegue.",
+      failure: "Saiu {roll}. Mais {bonus}, dá {total} contra os {target} de que precisava. Desta vez não.",
+      nat20: "Um 20 natural. À minha mesa, isso corre sempre melhor do que esperava.",
+      nat1: "Um 1 natural. Corre mal, provavelmente de uma forma que os seus amigos vão lembrar durante anos.",
+    },
+    levelsTitle: "Seja quem for à mesa",
+    levels: [
+      {
+        title: "Todos novos",
+        text: "A maioria dos meus grupos. Ensino enquanto jogamos e as personagens já vêm feitas.",
+      },
+      { title: "Uma mistura", text: "Quem já jogou ajuda os outros, e ninguém fica parado à espera das regras." },
+      {
+        title: "Experientes",
+        text: "Pode trazer as suas próprias personagens, se quiser, e conte com combates mais difíceis.",
+      },
+    ],
+  },
+  prices: {
+    title: "Preços",
+    sheets: [
+      { players: "3 ou 4 jogadores", count: 4, price: `${prices.small} €` },
+      { players: "5 ou 6 jogadores", count: 6, price: `${prices.large} €` },
+    ],
+    unit: "pelo dia",
+    terms: `O preço inclui tudo o que está nesta página: a preparação, o dia e todo o material. Um sinal de ${prices.deposit} € garante a sua data, por transferência bancária ou MB WAY, e o resto paga no próprio dia.`,
+    travel: `A deslocação está incluída em qualquer ponto de Sagres e Aljezur até Albufeira, e também em Monchique. A leste de Albufeira, até Vila Real de Santo António, acrescem ${prices.eastTravel} €.`,
+    another:
+      "Quer continuar? Um dia extra com as mesmas personagens custa o mesmo, e a história continua onde ficámos.",
+    companies: "Está a organizar um dia de equipa? Peça-me um orçamento.",
+    zoneIncluded: "Deslocação incluída",
+    zoneExtra: `+ ${prices.eastTravel} €`,
+    alt: "Uma bússola de bolso em latão com a tampa aberta, a brilhar sobre um fundo escuro.",
+  },
+  faq: {
+    title: "O que me perguntam antes de marcar",
+    items: [
+      {
+        question: "Nunca jogámos. Isso é um problema?",
+        answer:
+          "Não. A maioria dos meus grupos é nova nisto. Explico as regras enquanto jogamos, as personagens estão prontas, e só precisa de saber o que a sua personagem quer fazer.",
+      },
+      {
+        question: "Quantas pessoas podem jogar?",
+        answer:
+          "Entre três e seis. Com mais de seis o dia fica lento e as pessoas esperam demasiado pela sua vez. Amigos que só querem ver são bem-vindos.",
+      },
+      {
+        question: "As crianças podem jogar?",
+        answer: `Sim, a partir dos ${business.minAge} anos, com um adulto à mesa se tiverem menos de ${business.adultUnder}. Quando há crianças a jogar, mantenho a história adequada a toda a família.`,
+      },
+      {
+        question: "O que precisamos de ter em casa?",
+        answer:
+          "Uma mesa onde caibam todos, uma cadeira para cada um e uma tomada para a minha coluna. O almoço fica a seu cargo.",
+      },
+      {
+        question: "Temos de comprar alguma coisa?",
+        answer: "Não. Eu levo os livros, os dados, as miniaturas e as personagens.",
+      },
+      {
+        question: "Podemos trazer as nossas personagens?",
+        answer: "Sim. Envie-mas uma semana antes, para eu as encaixar na história. Os níveis 3 a 5 funcionam melhor.",
+      },
+      {
+        question: "Que regras usa?",
+        answer:
+          "D&D 5e, com as regras de 2024. Quem está habituado às regras de 2014 vai notar muito poucas diferenças à mesa.",
+      },
+      {
+        question: "Podemos jogar em português?",
+        answer: "Sim. Conduzo jogos em inglês ou em português, e as mesas mistas funcionam bem.",
+      },
+      {
+        question: "E se houver alguma coisa que preferíssemos não ver no jogo?",
+        answer:
+          "Tratamos disso na sessão zero. Diga-me o que fica de fora, e qualquer pessoa pode parar uma cena a qualquer momento, sem ter de dar explicações.",
+      },
+      {
+        question: "Com quanta antecedência devemos marcar?",
+        answer:
+          "Os fins de semana costumam ficar ocupados com três ou quatro semanas de antecedência. Os dias úteis são mais fáceis de conseguir, o que dá jeito a quem está de férias.",
+      },
+      {
+        question: "E se tivermos de cancelar?",
+        answer: `Se cancelar até ${business.cancelDays} dias antes, devolvo o sinal. Depois disso, passo o seu dia para outra data uma única vez, dentro de seis meses.`,
+      },
+    ],
+  },
+  book: {
+    title: "Marque o seu dia",
+    motto: "Em Steve confiamos",
+    lead: "Envie-me os detalhes e respondo no prazo de um dia a dizer se a data está livre. Nada fica marcado até o sinal estar pago.",
+    fields: {
+      date: "Data",
+      dateHint: "Tem flexibilidade? Diga-o na mensagem.",
+      place: "Onde vamos jogar?",
+      placeHint: "Por agora basta a localidade.",
+      players: "Número de jogadores",
+      experience: "Experiência",
+      experienceOptions: ["Todos novos no D&D", "Uma mistura", "Todos experientes"],
+      name: "O seu nome",
+      email: "Email",
+      phone: "Telefone",
+      optional: "opcional",
+      message: "Mais alguma coisa?",
+      messageHint: "Uma ocasião especial, do que o grupo gosta, algo que prefira evitar.",
+    },
+    honeypot: "Deixe este campo vazio",
+    submit: "Enviar pedido de marcação",
+    errors: {
+      date: "Escolha uma data.",
+      dateMin: "Escolha uma data a partir de amanhã.",
+      place: "Diga-me em que localidade está.",
+      players: "Escolha o número de jogadores.",
+      experience: "Escolha a experiência do grupo.",
+      name: "Escreva o seu nome.",
+      email: "Escreva um email para onde eu possa responder.",
+    },
+    rather: "Prefere enviar mensagem?",
+    or: "ou email",
+  },
+};
+---
+
+<Home copy={copy} />

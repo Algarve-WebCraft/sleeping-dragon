@@ -1,0 +1,356 @@
+---
+import { getLocale, getLocalizedPath } from "@i18n/utils";
+import { business } from "../../data/business.js";
+import DragonStage from "../DragonStage.astro";
+import Credit from "../Credit.astro";
+import BurntPaper from "../BurntPaper.astro";
+
+const { copy } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const { fields } = copy;
+const playerCounts = Array.from(
+  { length: business.players.max - business.players.min + 1 },
+  (_, i) => business.players.min + i,
+);
+---
+
+<section id="book" class="book-section cmp-velvet" aria-labelledby="book-heading" data-night>
+  <div class="wrapper wrapper--wide book__grid-container">
+    <div class="book__text-container">
+      <h2 id="book-heading" class="cmp-main-heading" data-animate="slide-right">
+        {copy.title}
+      </h2>
+      <p>{copy.lead}</p>
+      <p class="book__rather">
+        {copy.rather}{" "}
+        <a href={business.whatsappLink} target="_blank" rel="noopener noreferrer">
+          WhatsApp {business.whatsapp}
+        </a>{" "}
+        {copy.or} <a href={`mailto:${business.email}`}>{business.email}</a>
+      </p>
+    </div>
+
+    <form
+      class="book__form"
+      name="booking"
+      method="POST"
+      action={getLocalizedPath(locale, "thanks")}
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      data-astro-reload
+      data-errors={JSON.stringify(copy.errors)}
+      data-animate="scale-up"
+    >
+      <input type="hidden" name="form-name" value="booking" />
+      <p class="book__honeypot" aria-hidden="true">
+        <label>
+          {copy.honeypot} <input name="bot-field" tabindex="-1" autocomplete="off" />
+        </label>
+      </p>
+
+      <div class="book__field-block">
+        <label for="book-date">{fields.date}</label>
+        <input id="book-date" type="date" name="date" required aria-describedby="book-date-hint" />
+        <p id="book-date-hint" class="book__hint">
+          {fields.dateHint}
+        </p>
+      </div>
+
+      <div class="book__field-block">
+        <label for="book-place">{fields.place}</label>
+        <input
+          id="book-place"
+          type="text"
+          name="place"
+          required
+          autocomplete="address-level2"
+          aria-describedby="book-place-hint"
+        />
+        <p id="book-place-hint" class="book__hint">
+          {fields.placeHint}
+        </p>
+      </div>
+
+      <div class="book__field-block book__field-block--third">
+        <label for="book-players">{fields.players}</label>
+        <select id="book-players" name="players" required>
+          <option value="" disabled selected hidden></option>
+          {playerCounts.map((count) => (
+            <option value={count}>{count}</option>
+          ))}
+        </select>
+      </div>
+
+      <fieldset class="book__field-block book__experience">
+        <legend>{fields.experience}</legend>
+        {fields.experienceOptions.map((option) => (
+          <label class="book__radio">
+            <input type="radio" name="experience" value={option} required />
+            <span>{option}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="book__field-block book__field-block--third">
+        <label for="book-name">{fields.name}</label>
+        <input id="book-name" type="text" name="name" required autocomplete="name" />
+      </div>
+
+      <div class="book__field-block book__field-block--third">
+        <label for="book-email">{fields.email}</label>
+        <input id="book-email" type="email" name="email" required autocomplete="email" />
+      </div>
+
+      <div class="book__field-block book__field-block--third">
+        <label for="book-phone">
+          {fields.phone} <span>({fields.optional})</span>
+        </label>
+        <input id="book-phone" type="tel" name="phone" autocomplete="tel" />
+      </div>
+
+      <div class="book__field-block book__message">
+        <label for="book-message">{fields.message}</label>
+        <textarea id="book-message" name="message" rows="4" aria-describedby="book-message-hint"></textarea>
+        <p id="book-message-hint" class="book__hint">
+          {fields.messageHint}
+        </p>
+      </div>
+
+      <button class="cmp-main-btn book__submit" type="submit">
+        {copy.submit}
+      </button>
+
+      <BurntPaper />
+    </form>
+  </div>
+
+  <div class="book__finale-container">
+    <DragonStage state="awake" watch=".book__form" motto={copy.motto} class="book__stage" />
+    <Credit class="book__credit" />
+  </div>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector(".book__form");
+    if (!form) return;
+
+    const errors = JSON.parse(form.dataset.errors);
+    const date = form.querySelector("#book-date");
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    date.min = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+
+    const messageFor = (field) => {
+      if (field.name === "date") return field.validity.valueMissing ? errors.date : errors.dateMin;
+      if (field.name === "experience") return errors.experience;
+      return errors[field.name];
+    };
+
+    form.querySelectorAll("input, select").forEach((field) => {
+      field.oninvalid = () => field.setCustomValidity(messageFor(field) ?? "");
+      field.oninput = field.onchange = () => {
+        form.querySelectorAll(`[name="${field.name}"]`).forEach((sibling) => sibling.setCustomValidity(""));
+      };
+    });
+  });
+</script>
+
+<style>
+  .book-section {
+    --velvet-top: var(--clr-velvet-20);
+    --velvet-bottom: var(--clr-velvet-10);
+    --sheen-x: 15%;
+    padding-top: clamp(4rem, 7vw, 7rem);
+    overflow: clip;
+
+    .book__grid-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+
+      @media (width > 56.25rem) {
+        grid-template-columns: repeat(12, 1fr);
+        column-gap: 1.5rem;
+        align-items: start;
+      }
+    }
+
+    .book__text-container {
+      max-width: 40ch;
+
+      @media (width > 56.25rem) {
+        grid-column: 1 / span 4;
+        margin-top: 2rem;
+      }
+
+      .book__rather {
+        margin-top: 2rem;
+
+        a {
+          font-weight: var(--fw-bold);
+          text-decoration: underline;
+          text-decoration-color: var(--clr-flame-20);
+          text-decoration-thickness: 2px;
+          text-underline-offset: 0.25em;
+          transition: text-underline-offset 0.2s ease;
+
+          &:hover {
+            text-underline-offset: 0.4em;
+          }
+        }
+      }
+    }
+
+    .book__finale-container {
+      position: relative;
+      margin-top: clamp(3.5rem, 4rem + 6vw, 9.75rem);
+
+      @media (width <= 56.25rem) {
+        margin-top: 0.5rem;
+        padding-bottom: 4rem;
+      }
+
+      .book__credit {
+        position: absolute;
+        right: clamp(1rem, 3.5vw, 3rem);
+        bottom: 1.25rem;
+        z-index: 1;
+      }
+    }
+
+    .book__stage {
+      aspect-ratio: auto;
+      height: 100svh;
+
+      @media (width <= 56.25rem) {
+        height: min(100svh, 45vw + 10rem);
+      }
+    }
+  }
+
+  .book__form {
+    --focus-clr: var(--clr-ink-10);
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 1.25rem 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    color: var(--clr-ink-10);
+
+    @media (width > 37.5rem) {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    @media (width > 56.25rem) {
+      grid-column: 6 / -1;
+    }
+
+    .book__honeypot {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .book__field-block {
+      display: grid;
+      gap: 0.375rem;
+      align-content: start;
+
+      @media (width > 37.5rem) {
+        grid-column: span 3;
+      }
+    }
+
+    .book__field-block--third {
+      @media (width > 37.5rem) {
+        grid-column: span 2;
+      }
+    }
+
+    .book__experience {
+      @media (width > 37.5rem) {
+        grid-column: span 4;
+      }
+    }
+
+    .book__message,
+    .book__submit {
+      @media (width > 37.5rem) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    label,
+    legend {
+      font-weight: var(--fw-bold);
+      line-height: var(--lh-140);
+
+      &:not(.book__radio) span {
+        font-weight: var(--fw-regular);
+        font-style: italic;
+      }
+    }
+
+    input:not([type="radio"]),
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      font: inherit;
+      color: var(--clr-ink-10);
+      background-color: #fffaf0;
+      border: 1.5px solid rgb(34 9 13 / 0.35);
+      border-radius: 4px;
+      transition: border-color 0.2s ease;
+
+      &:hover {
+        border-color: var(--clr-ink-10);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--clr-flame-10);
+        outline-offset: 1px;
+        border-color: var(--clr-ink-10);
+      }
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .book__hint {
+      font-size: var(--fs-14);
+      color: rgb(34 9 13 / 0.75);
+    }
+
+    .book__experience {
+      border: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+
+      legend {
+        width: 100%;
+        margin-bottom: 0.375rem;
+      }
+    }
+
+    .book__radio {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: var(--fw-regular);
+
+      input {
+        width: 1.125rem;
+        height: 1.125rem;
+        accent-color: var(--clr-flame-10);
+      }
+    }
+
+    .book__submit {
+      justify-self: start;
+      margin-top: 0.5rem;
+    }
+  }
+</style>

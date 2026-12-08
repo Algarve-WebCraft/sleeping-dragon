@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "paths": {
+      "@scripts/*": ["./src/scripts/*"],
+      "@i18n/*": ["./src/i18n/*"]
+    }
+  }
+}

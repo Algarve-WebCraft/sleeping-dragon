@@ -1,0 +1,15 @@
+---
+import Thanks from "../components/pages/Thanks.astro";
+
+const text =
+  "Thanks. I'll reply within a day, usually sooner. If your date is free I'll send the deposit details, and the day is yours once it's paid.";
+
+const copy = {
+  meta: { title: "Booking request sent | Sleeping Dragon", description: text },
+  title: "Your request is in",
+  text,
+  button: "Back to the home page",
+};
+---
+
+<Thanks copy={copy} />

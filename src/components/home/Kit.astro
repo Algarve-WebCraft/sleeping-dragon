@@ -1,0 +1,259 @@
+---
+import { Image } from "astro:assets";
+import photo from "../../assets/images/kit-table.jpg";
+
+const { copy } = Astro.props;
+
+const ink = "#22090d";
+const paper = "#f3e4c8";
+const fire = "#e8501f";
+const painted = "#8f3b22";
+
+const drawings = {
+  adventure: {
+    w: 2,
+    h: 2,
+    rows: 3,
+    svg: `<path d="M100 48Q68 34 28 42V158Q68 150 100 166Z" fill="${paper}"/><path d="M100 48Q132 34 172 42V158Q132 150 100 166Z" fill="${paper}"/><path d="M100 48V166" /><path d="M44 66Q66 62 86 68M44 84Q66 80 86 86M44 102Q66 98 86 104M44 120Q62 117 78 121M114 68Q134 62 156 66M114 86Q134 80 156 84M114 104Q134 98 156 102" stroke="${ink}" stroke-width="2"/><path d="M128 40V92L136 84L144 92V38" fill="${fire}" stroke="none"/>`,
+  },
+  characters: {
+    w: 2,
+    h: 2,
+    rows: 3,
+    svg: `<rect x="34" y="30" width="104" height="138" rx="2" transform="rotate(-9 86 99)" fill="${paper}"/><rect x="66" y="38" width="104" height="138" rx="2" fill="${paper}"/><g stroke="${ink}" stroke-width="2"><path d="M78 52H158M78 62H128"/><circle cx="86" cy="84" r="7"/><circle cx="104" cy="84" r="7"/><circle cx="122" cy="84" r="7"/><circle cx="86" cy="104" r="7"/><circle cx="104" cy="104" r="7"/><circle cx="122" cy="104" r="7"/><path d="M140 80H160V108H140Z"/><path d="M78 124H158M78 136H158M78 148H140M78 160H150"/></g>`,
+  },
+  miniatures: {
+    w: 2,
+    h: 1,
+    rows: 2,
+    svg: `<ellipse cx="55" cy="84" rx="30" ry="8" fill="${painted}"/><path d="M44 80L47 52Q55 36 63 52L66 80Z" fill="${painted}"/><circle cx="55" cy="36" r="9" fill="${painted}"/><path d="M73 24V82"/><ellipse cx="145" cy="84" rx="30" ry="8" fill="${painted}"/><path d="M134 80L137 54Q145 42 153 54L156 80Z" fill="${painted}"/><path d="M136 40Q145 24 154 40Z" fill="${painted}"/><circle cx="128" cy="62" r="11" fill="${fire}"/><path d="M162 28V66M156 56H168"/>`,
+  },
+  terrain: {
+    w: 3,
+    h: 2,
+    rows: 3,
+    svg: `<path d="M24 160L64 132H276L236 160Z" fill="${painted}"/><path d="M48 146V80H70V64H92V86H112V58H136V92H156V146Z" fill="${painted}"/><path d="M48 106H156M48 126H156M70 86V106M100 106V126M128 92V106M84 126V146M118 126V146M140 106V126"/><path d="M196 148V62H226V148Z" fill="${painted}"/><path d="M190 62H232V52H190Z" fill="${painted}"/><path d="M204 70V140M218 70V140"/><path d="M244 146Q248 128 264 132Q276 138 270 148Z" fill="${painted}"/><path d="M172 150Q174 140 184 142Q190 146 188 152Z" fill="${painted}"/>`,
+  },
+  dice: {
+    w: 1,
+    h: 1,
+    rows: 2,
+    svg: `<path d="M50 14L80 31V69L50 86L20 69V31Z" fill="${fire}"/><path d="M50 32L68 62H32Z"/><path d="M50 32V14M50 32L20 31M50 32L80 31M68 62L80 31M68 62L80 69M68 62L50 86M32 62L20 31M32 62L20 69M32 62L50 86"/>`,
+  },
+  music: {
+    w: 1,
+    h: 1,
+    rows: 2,
+    svg: `<rect x="24" y="20" width="44" height="62" rx="6" fill="${painted}"/><circle cx="46" cy="38" r="8"/><circle cx="46" cy="62" r="12"/><path d="M76 40Q84 50 76 60M84 32Q96 50 84 68"/>`,
+  },
+  handouts: {
+    w: 2,
+    h: 1,
+    rows: 2,
+    svg: `<rect x="22" y="18" width="78" height="66" rx="2" transform="rotate(-6 61 51)" fill="${paper}"/><path d="M34 34H86M34 46H86M34 58H72" stroke="${ink}" stroke-width="2" transform="rotate(-6 61 51)"/><circle cx="82" cy="72" r="9" fill="${fire}"/><path d="M120 28H176V76H120Z" fill="${paper}"/><path d="M114 24Q120 20 126 24V80Q120 84 114 80ZM170 24Q176 20 182 24V80Q176 84 170 80Z" fill="${paper}"/><path d="M134 40L150 52L142 64M156 38L162 46" stroke="${ink}" stroke-width="2" stroke-dasharray="4 4"/>`,
+  },
+};
+
+const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
+---
+
+<section id="included" class="kit-section cmp-velvet" aria-labelledby="kit-heading">
+  <div class="wrapper wrapper--wide kit__grid-container">
+    <h2 id="kit-heading" class="cmp-main-heading" data-animate="slide-right">
+      {copy.title}
+    </h2>
+
+    <div class="kit__photo-container cmp-paper cmp-photo" data-animate="fade-in">
+      <Image src={photo} alt={copy.alt} width={900} height={600} fit="cover" format="webp" layout="constrained" />
+    </div>
+
+    <div class="kit__mat-container">
+      <ul class="kit__mat">
+        {items.map((item) => (
+          <li class="kit__item-block" style={`--w: ${item.w}; --h: ${item.h}; --rows: ${item.rows}`}>
+            <svg
+              class="kit__item-drawing"
+              viewBox={`0 0 ${item.w * 100} ${item.h * 100}`}
+              aria-hidden="true"
+              set:html={item.svg}
+            />
+            <div>
+              <h3 class="cmp-small-heading">{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div class="kit__note cmp-paper">
+        <h3 class="cmp-small-heading">{copy.needTitle}</h3>
+        <p>{copy.needText}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@scripts/kitMat.js";
+</script>
+
+<style>
+  .kit-section {
+    --velvet-top: var(--clr-rust-10);
+    --velvet-bottom: var(--clr-velvet-70);
+    --sun-x: -6px;
+    padding-block: clamp(4rem, 6vw + 1rem, 7rem) clamp(5rem, 8vw + 1rem, 9rem);
+
+    .kit__grid-container {
+      display: grid;
+      gap: 2rem;
+
+      @media (width > 64rem) {
+        grid-template-columns: repeat(12, 1fr);
+        column-gap: 1.5rem;
+        row-gap: 3rem;
+        align-items: end;
+      }
+    }
+
+    h2 {
+      max-width: 14ch;
+
+      @media (width > 64rem) {
+        grid-column: 1 / span 7;
+        margin-bottom: 0;
+      }
+    }
+
+    .kit__photo-container {
+      @media (width <= 64rem) {
+        max-width: 34rem;
+      }
+
+      @media (width > 64rem) {
+        grid-column: 9 / -1;
+      }
+    }
+
+    .kit__mat-container {
+      --cell: min(3.5rem, 100vw / 8);
+      --cols: 8;
+      position: relative;
+
+      @media (width > 47.5rem) {
+        --cell: 3.5rem;
+        --cols: 13;
+      }
+
+      @media (width > 64rem) {
+        --cell: clamp(3.25rem, 4.2vw, 4rem);
+        --cols: 17;
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .kit__mat {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cell));
+    grid-auto-rows: var(--cell);
+    grid-auto-flow: row dense;
+    width: calc(var(--cols) * var(--cell));
+    margin-inline: calc(50% - var(--cols) * var(--cell) / 2);
+    padding-block: var(--cell);
+    color: var(--clr-bone-10);
+    background-color: var(--clr-felt-10);
+    background-image:
+      radial-gradient(90% 70% at 30% 20%, rgb(255 120 60 / 0.1), rgb(255 120 60 / 0) 70%),
+      linear-gradient(rgb(226 169 72 / 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(226 169 72 / 0.14) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      var(--cell) var(--cell),
+      var(--cell) var(--cell);
+    border-radius: 6px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.5),
+      -8px 18px 40px rgb(10 0 3 / 0.6),
+      inset 0 0 0 1px rgb(226 169 72 / 0.18);
+
+    @media (width > 64rem) {
+      margin-inline: 0;
+    }
+
+    .kit__item-block {
+      --draw: 2;
+      grid-column: 2 / span calc(var(--cols) - 2);
+      grid-row: span calc(var(--rows) + 1);
+      display: grid;
+      grid-template-columns: calc(var(--draw) * var(--cell)) 1fr;
+      align-items: start;
+
+      @media (width > 47.5rem) {
+        --draw: 3;
+        grid-column: span 5;
+        grid-row: span var(--rows);
+        margin-left: var(--cell);
+      }
+
+      @media (width > 64rem) {
+        grid-column: span 8;
+      }
+
+      &:nth-child(2n + 1) {
+        @media (width > 47.5rem) {
+          grid-column: 2 / span 5;
+          margin-left: 0;
+        }
+
+        @media (width > 64rem) {
+          grid-column: 2 / span 7;
+        }
+      }
+
+      > div {
+        padding-left: calc(var(--cell) * 0.3);
+      }
+
+      p {
+        margin-top: 0.375rem;
+        font-size: var(--fs-16);
+        line-height: var(--lh-140);
+        color: rgb(246 232 210 / 0.86);
+      }
+    }
+
+    .kit__item-drawing {
+      width: calc(min(var(--w), var(--draw)) * var(--cell));
+      height: auto;
+      aspect-ratio: var(--w) / var(--h);
+      fill: none;
+      stroke: var(--clr-bone-10);
+      stroke-width: 3;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      filter: drop-shadow(2px 4px 3px rgb(0 0 0 / 0.35));
+    }
+  }
+
+  .kit__note {
+    --sun-x: -12px;
+    position: relative;
+    max-width: 19rem;
+    margin: -2rem 1rem 0 auto;
+    padding: 1.25rem 1.5rem 1.5rem;
+    rotate: 2deg;
+
+    @media (width > 64rem) {
+      position: absolute;
+      left: calc(var(--cols) * var(--cell) - 4rem);
+      bottom: -2.5rem;
+      margin: 0;
+    }
+
+    p {
+      margin-top: 0.5rem;
+      font-size: var(--fs-16);
+    }
+  }
+</style>

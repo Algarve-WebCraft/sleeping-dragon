@@ -1,0 +1,235 @@
+---
+import Home from "../components/pages/Home.astro";
+import { business } from "../data/business.js";
+
+const { prices, players, times } = business;
+
+const copy = {
+  meta: {
+    title: "Sleeping Dragon | A full day of D&D at your home in the Algarve",
+    description: `${business.dm} runs full-day D&D 5e games in your home, villa or holiday rental anywhere in the Algarve. Everything included, for ${players.min} to ${players.max} players. Beginners welcome.`,
+  },
+  hero: {
+    title: "A whole day of D&D, at your table",
+    lead: "I come to your home or holiday villa anywhere in the Algarve and run the game for you and your friends, from morning until early evening. I bring everything, and nobody needs to have played before.",
+    facts: `For ${players.min} to ${players.max} players, from €${prices.small} for the day.`,
+  },
+  about: {
+    title: "Who'll be running your game",
+    paragraphs: [
+      `I've been running D&D since ${business.since}, starting with friends in ${business.startedIn}. I run games in English or Portuguese, and I've had tables of complete beginners, families on holiday, birthday parties and groups who've played together for twenty years.`,
+      "What I'm good at is pace. I keep the story moving, make sure the quiet person at the end of the table gets their moment, and know when a fight has gone on long enough.",
+    ],
+    alt: "George in sunglasses, a white T-shirt and a striped apron, hands on his hips in front of a stone wall.",
+  },
+  day: {
+    title: "How the day goes",
+    intro:
+      "This is how a typical day runs. We start at ten and finish around six, and the story in between is written for your group, so yours won't look exactly like this.",
+    stops: [
+      {
+        time: times.arrive,
+        title: "I arrive and set up",
+        text: "I need about half an hour and your biggest table for the maps, terrain, miniatures and music, so it's a good time to put the coffee on.",
+        label: "Your door",
+      },
+      {
+        time: times.sessionZero,
+        title: "Session zero",
+        text: "We meet your characters, go through the rules in about fifteen minutes and agree what's off the table, from spiders to anything too gory.",
+        label: "The tavern",
+      },
+      {
+        time: times.adventure,
+        title: "The adventure starts",
+        text: "Someone hires your party, and from then on the story goes wherever you take it.",
+        label: "The old road",
+      },
+      {
+        time: times.lunch,
+        title: "Short rest",
+        text: "An hour for lunch. In the game that's a short rest, so your characters get some health back too. Lunch is up to you; most groups order in or put something on the grill.",
+        label: "Camp",
+      },
+      {
+        time: times.dungeon,
+        title: "The dungeon",
+        text: "Exploring, traps, puzzles and fights, played out on 3D terrain with miniatures.",
+        label: "The sunken ruins",
+      },
+      {
+        time: times.finale,
+        title: "The last fight",
+        text: "The big scene the whole day has been leading up to. What's waiting there depends on your story, and some groups get past it with a trick or a good argument instead.",
+        label: "The keep",
+      },
+      {
+        time: times.epilogue,
+        title: "Epilogue",
+        text: "We find out what became of your characters. You keep your character sheets, and I'm packed up and gone by half past six.",
+        label: "Home",
+      },
+    ],
+  },
+  kit: {
+    title: "Everything for the day comes with me",
+    items: [
+      {
+        key: "adventure",
+        title: "The adventure",
+        text: "Written for your group. Tell me what you enjoy when you book and I'll build the story around it.",
+      },
+      {
+        key: "characters",
+        title: "Six ready characters",
+        text: "Level 3, each on a one-page sheet that shows only what you need. Or bring your own.",
+      },
+      {
+        key: "miniatures",
+        title: "Painted miniatures",
+        text: "One for each of you, and everything you'll meet on the way.",
+      },
+      { key: "terrain", title: "Terrain and battle maps", text: "3D scenery for the dungeon and the final fight." },
+      { key: "dice", title: "Dice for everyone", text: "A full set each to play with, and a d20 to take home." },
+      { key: "music", title: "Music and sound", text: "A small speaker and a playlist for every scene." },
+      { key: "handouts", title: "Handouts", text: "Printed maps, letters and clues to pass round the table." },
+    ],
+    needTitle: "From your side",
+    needText:
+      "A table big enough for everyone, a chair each and a plug for my speaker. Lunch is the one thing I don't bring.",
+    alt: "Polyhedral dice and two painted miniatures, an archer and a skeleton warrior, on a printed town map.",
+  },
+  dice: {
+    title: "Never played? This is most of the game",
+    rule: "When your character tries something that might go wrong, you roll a twenty-sided die and add a bonus from your character sheet. If the total matches or beats the number I've set, it works.",
+    scenarios: [
+      { text: "You try to climb the harbour wall. Your bonus is +3 and you need 13.", bonus: 3, target: 13 },
+      {
+        text: "You try to talk the guard into letting you past. Your bonus is +5 and you need 15.",
+        bonus: 5,
+        target: 15,
+      },
+      { text: "You try to jump clear of the falling gate. Your bonus is +2 and you need 12.", bonus: 2, target: 12 },
+    ],
+    roll: "Roll the d20",
+    rollAgain: "Roll again",
+    results: {
+      success: "You rolled {roll}. Plus {bonus}, that's {total} against the {target} you needed. You make it.",
+      failure: "You rolled {roll}. Plus {bonus}, that's {total} against the {target} you needed. Not this time.",
+      nat20: "A natural 20. At my table that always goes better than you hoped.",
+      nat1: "A natural 1. It goes wrong, probably in a way your friends will bring up for years.",
+    },
+    levelsTitle: "Whoever's at the table",
+    levels: [
+      { title: "All new", text: "Most of my groups. I teach as we play and the characters are ready-made." },
+      { title: "A mix", text: "The people who've played help the others, and nobody sits waiting for the rules." },
+      { title: "Experienced", text: "Bring your own characters if you like, and expect harder fights." },
+    ],
+  },
+  prices: {
+    title: "Prices",
+    sheets: [
+      { players: "3 or 4 players", count: 4, price: `€${prices.small}` },
+      { players: "5 or 6 players", count: 6, price: `€${prices.large}` },
+    ],
+    unit: "for the day",
+    terms: `The price covers everything on this page: the preparation, the day and all the materials. A €${prices.deposit} deposit holds your date, by bank transfer or MB WAY, and you pay the rest on the day.`,
+    travel: `Travel is included anywhere from Sagres and Aljezur across to Albufeira, Monchique too. East of Albufeira, as far as Vila Real de Santo António, add €${prices.eastTravel}.`,
+    another:
+      "Want to keep going? Another day with the same characters costs the same, and the story picks up where we left it.",
+    companies: "Planning a team day? Ask me for a price.",
+    zoneIncluded: "Travel included",
+    zoneExtra: `+ €${prices.eastTravel}`,
+    alt: "A brass pocket compass with its lid open, glowing against a dark background.",
+  },
+  faq: {
+    title: "Questions people ask before booking",
+    items: [
+      {
+        question: "We've never played. Is that a problem?",
+        answer:
+          "No. Most of my groups are new. I explain the rules as we play, the characters are ready to go, and all you need to know is what your character wants to do.",
+      },
+      {
+        question: "How many people can play?",
+        answer:
+          "Between three and six. With more than six the day gets slow and people wait too long for their turn. Friends who only want to watch are welcome.",
+      },
+      {
+        question: "Can children play?",
+        answer: `Yes, from ${business.minAge} upwards, with an adult at the table if they're under ${business.adultUnder}. When children are playing I keep the story family-friendly.`,
+      },
+      {
+        question: "What do we need at home?",
+        answer: "A table big enough for everyone, a chair each and a socket for my speaker. Lunch is up to you.",
+      },
+      {
+        question: "Do we need to buy anything?",
+        answer: "No. I bring the books, dice, miniatures and characters.",
+      },
+      {
+        question: "Can we bring our own characters?",
+        answer: "Yes. Send them to me a week before so I can fit them into the story. Level 3 to 5 works best.",
+      },
+      {
+        question: "Which rules do you use?",
+        answer:
+          "D&D 5e, with the 2024 rules. If you're used to the 2014 rules you'll find very little has changed at the table.",
+      },
+      {
+        question: "Can we play in Portuguese?",
+        answer: "Yes. I run games in English or Portuguese, and mixed tables work fine.",
+      },
+      {
+        question: "What if there's something we'd rather not have in the game?",
+        answer:
+          "We sort that out in session zero. Tell me what's off the table, and anyone can pause a scene at any time, no questions asked.",
+      },
+      {
+        question: "How far ahead should we book?",
+        answer:
+          "Weekends usually go three or four weeks ahead. Weekdays are easier to get, which suits people on holiday.",
+      },
+      {
+        question: "What if we need to cancel?",
+        answer: `Cancel up to ${business.cancelDays} days before and I'll refund the deposit. After that I'll move your day to another date once, within six months.`,
+      },
+    ],
+  },
+  book: {
+    title: "Book your day",
+    motto: "In Steve we trust",
+    lead: "Send me the details and I'll reply within a day to say whether the date is free. Nothing is booked until the deposit is paid.",
+    fields: {
+      date: "Date",
+      dateHint: "Flexible? Say so in the message.",
+      place: "Where will we play?",
+      placeHint: "The town is enough for now.",
+      players: "Number of players",
+      experience: "Experience",
+      experienceOptions: ["All new to D&D", "A mix", "All experienced"],
+      name: "Your name",
+      email: "Email",
+      phone: "Phone",
+      optional: "optional",
+      message: "Anything else?",
+      messageHint: "An occasion, what your group enjoys, anything you'd rather avoid.",
+    },
+    honeypot: "Leave this empty",
+    submit: "Send booking request",
+    errors: {
+      date: "Please choose a date.",
+      dateMin: "Please choose a date from tomorrow on.",
+      place: "Tell me which town you're in.",
+      players: "Choose how many players.",
+      experience: "Choose your group's experience.",
+      name: "Please enter your name.",
+      email: "Please enter an email address I can reply to.",
+    },
+    rather: "Rather message?",
+    or: "or email",
+  },
+};
+---
+
+<Home copy={copy} />

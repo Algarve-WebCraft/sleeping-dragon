@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DragonStage from "../DragonStage.astro";
+import { getLocale, getLocalizedPath } from "@i18n/utils";
+
+const { copy } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+---
+
+<BaseLayout bodyClass="thanks" pageTitle={copy.meta.title} pageDescription={copy.meta.description} noindex>
+  <section class="thanks-section cmp-velvet" aria-labelledby="thanks-heading" data-night>
+    <div class="wrapper thanks__content-container">
+      <DragonStage state="asleep" class="thanks__stage" priority />
+      <div id="skip-link">
+        <h1 id="thanks-heading">{copy.title}</h1>
+        <p>{copy.text}</p>
+        <a class="cmp-main-btn" href={getLocalizedPath(locale, "home")}>
+          {copy.button}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .thanks-section {
+    --velvet-top: var(--clr-velvet-20);
+    --velvet-bottom: var(--clr-velvet-10);
+    margin-top: calc(var(--header-height) * -1);
+    padding-block: calc(var(--header-height) + 1rem) clamp(5rem, 8vw, 8rem);
+    min-height: 100svh;
+
+    .thanks__content-container {
+      display: grid;
+      justify-items: center;
+      gap: 2.5rem;
+      text-align: center;
+    }
+
+    .thanks__stage {
+      width: min(100%, 40rem);
+      margin-bottom: -2rem;
+    }
+
+    h1 {
+      font-family: var(--ff-grenze-gotisch);
+      font-size: clamp(var(--fs-56), 7vw, var(--fs-80));
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-92);
+      text-shadow: 0 0 36px rgb(255 120 50 / 0.35);
+    }
+
+    p {
+      max-width: 46ch;
+      margin: 1.25rem auto 2rem;
+      font-size: var(--fs-20);
+    }
+  }
+</style>

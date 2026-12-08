@@ -1,0 +1,652 @@
+---
+import { getLocale, getLocalizedPath, getCurrentPage, useTranslations } from "@i18n/utils";
+import { languages } from "@i18n/ui";
+import { business } from "../../data/business.js";
+import DragonMark from "../DragonMark.astro";
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const currentPage = getCurrentPage(locale, Astro.url.pathname);
+const home = getLocalizedPath(locale, "home");
+
+const navSections = ["the-day", "included", "prices", "faq"];
+---
+
+<header id="header" class="header">
+  <a href="#skip-link" class="skip-to-content">
+    {t("header.skip")}
+  </a>
+
+  <div class="header__container">
+    <div class="wrapper wrapper--wide">
+      <div class="header__scroll-container">
+        <a class="header__logo-container" href={home} aria-label={t("header.home")}>
+          <DragonMark />
+          <span aria-hidden="true">{business.name}</span>
+        </a>
+
+        <nav id="navigation" class="header__nav">
+          <ul>
+            {navSections.map((section) => (
+              <li>
+                <a href={`${home}#${section}`} data-section={section}>
+                  {t(`nav.${section}`)}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div class="header__languages-container">
+            {Object.entries(languages)
+              .filter(([code]) => code !== locale)
+              .map(([code, language]) => (
+                <a href={getLocalizedPath(code, currentPage)} lang={language.htmlLang} aria-label={language.name}>
+                  {language.label}
+                </a>
+              ))}
+          </div>
+        </nav>
+
+        <div class="header__buttons-container">
+          <a class="header__book-btn" href={`${home}#book`}>
+            <span class="header__book-long">{t("header.book")}</span>
+            <span class="header__book-short">{t("header.bookShort")}</span>
+          </a>
+
+          <button
+            class="header__hamburger-btn"
+            type="button"
+            id="hamburger"
+            aria-label={t("header.menu")}
+            data-label-open={t("header.menu")}
+            data-label-close={t("header.closeMenu")}
+            aria-controls="navigation"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+
+        <span class="header__paper" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    --dragon-bg: var(--clr-parchment-10);
+    --focus-clr: var(--clr-ink-10);
+    position: relative;
+    top: -0.5px;
+    z-index: 1000;
+    color: var(--clr-ink-10);
+
+    &.sticking {
+      position: sticky;
+      animation: slideDown 0.8s ease-out;
+
+      .header__container {
+        background: linear-gradient(rgb(22 3 6 / 0.95) 45%, rgb(22 3 6 / 0));
+      }
+
+      .header__scroll-container {
+        box-shadow: 0 14px 30px -10px rgb(10 0 3 / 0.85);
+      }
+    }
+
+    &.header--night .dragon__eye-open {
+      transform: scaleY(1);
+    }
+
+    .header__container {
+      padding-top: 0.5rem;
+    }
+
+    .header__scroll-container {
+      position: relative;
+      min-height: calc(var(--header-height) - 0.75rem);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-inline: 0.5rem;
+      padding-inline: 1rem 0.5rem;
+      isolation: isolate;
+      box-shadow: 0 8px 22px -10px rgb(10 0 3 / 0.7);
+      transition: box-shadow 0.4s ease;
+      --unroll: 1;
+
+      @media (width > 56.25rem) {
+        gap: 1.5rem;
+        padding-inline: 1.75rem 1.25rem;
+      }
+
+      .header__paper {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(
+            rgb(74 30 10 / 0.38),
+            rgb(74 30 10 / 0) 0.5rem,
+            rgb(74 30 10 / 0) calc(100% - 0.5rem),
+            rgb(74 30 10 / 0.42)
+          ),
+          radial-gradient(
+            130% 160% at 50% 50%,
+            rgb(255 250 235 / 0.55),
+            rgb(255 250 235 / 0) 50%,
+            rgb(140 70 30 / 0.3) 100%
+          ),
+          var(--clr-parchment-10);
+        outline: 1px solid rgb(59 26 16 / 0.35);
+        outline-offset: -6px;
+        box-shadow: inset 0 0 22px rgb(140 70 30 / 0.35);
+        mask:
+          url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='14'><filter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='360' height='14'><feTurbulence type='fractalNoise' baseFrequency='0.03 0.15' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 0 0 0 0 0.5 0 0 0 0 0 0 0 0 0 1'/><feDisplacementMap in='SourceGraphic' scale='7' xChannelSelector='G' yChannelSelector='R'/></filter><rect x='-20' y='4' width='400' height='30' filter='url(%23f)'/></svg>")
+            top left / 360px 14px repeat-x,
+          url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='14'><filter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='360' height='14'><feTurbulence type='fractalNoise' baseFrequency='0.03 0.15' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 0 0 0 0 0.5 0 0 0 0 0 0 0 0 0 1'/><feDisplacementMap in='SourceGraphic' scale='7' xChannelSelector='G' yChannelSelector='R'/></filter><rect x='-20' y='-20' width='400' height='30' filter='url(%23f)'/></svg>")
+            bottom left / 360px 14px repeat-x,
+          linear-gradient(#000 0 0) center / 100% calc(100% - 28px) no-repeat;
+
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='80'><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.035' numOctaves='3' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.17 0 0 0 0 0.06 2.4 0 0 0 -1.35'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>")
+            0 0 / 300px 80px;
+          mix-blend-mode: multiply;
+          mask-image: linear-gradient(#000, transparent 38%, transparent 62%, #000);
+        }
+      }
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block: -0.375rem;
+        width: 1.125rem;
+        border-radius: 0.5625rem;
+        background: linear-gradient(90deg, #6a4524, #c9a271 22%, #f6e8d2 48%, #d9b98a 70%, #6a4524);
+        box-shadow: 0 4px 10px rgb(10 0 3 / 0.5);
+        z-index: 1;
+      }
+
+      &::before {
+        left: calc((1 - var(--unroll)) * 50% - 0.5625rem);
+      }
+
+      &::after {
+        right: calc((1 - var(--unroll)) * 50% - 0.5625rem);
+      }
+    }
+
+    .header__logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      margin-right: auto;
+      font-family: var(--ff-grenze-gotisch);
+      font-size: var(--fs-20);
+
+      @media (width > 37.5rem) {
+        font-size: var(--fs-24);
+      }
+
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-100);
+      white-space: nowrap;
+
+      svg {
+        width: 2.25rem;
+        flex-shrink: 0;
+        color: #8a2614;
+      }
+    }
+
+    .header__buttons-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      @media (width > 56.25rem) {
+        gap: 0.75rem;
+      }
+    }
+
+    .header__book-btn {
+      font-family: var(--ff-grenze-gotisch);
+      font-size: var(--fs-20);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-100);
+      color: #8a2614;
+      white-space: nowrap;
+      text-decoration: none;
+      padding: 0.25rem 0.25rem 0.625rem;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8' preserveAspectRatio='none'><path d='M1 6.5C18 2 38 1.5 59 2C38 3.6 18 4.6 1 6.5Z' fill='%238a2614'/></svg>")
+        no-repeat center bottom / 100% 0.5rem;
+      transition: color 0.2s ease;
+
+      @media (width > 37.5rem) {
+        font-size: var(--fs-24);
+      }
+
+      &:hover {
+        color: var(--clr-ink-10);
+      }
+
+      .header__book-long {
+        display: none;
+
+        @media (width > 56.25rem) {
+          display: inline;
+        }
+      }
+
+      .header__book-short {
+        @media (width > 56.25rem) {
+          display: none;
+        }
+      }
+    }
+
+    .header__hamburger-btn {
+      width: 1.75rem;
+      height: 0.875rem;
+      background: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: none;
+      padding: 0.875rem 0.5rem;
+      box-sizing: content-box;
+      touch-action: manipulation;
+
+      @media (width > 56.25rem) {
+        display: none;
+      }
+
+      span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background: currentColor;
+        border-radius: 2px;
+        pointer-events: none;
+        transition: transform 0.4s ease;
+      }
+
+      &.is-active {
+        span:first-child {
+          transform: translateY(0.375rem) rotate(45deg);
+        }
+
+        span:last-child {
+          transform: translateY(-0.375rem) rotate(-45deg);
+        }
+      }
+    }
+
+    .header__nav {
+      --open: 0;
+      position: absolute;
+      top: calc(100% - 0.5rem);
+      inset-inline: 0.375rem;
+      z-index: -1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      padding: 2.25rem 1.75rem 2.5rem 2.75rem;
+      background-color: var(--clr-parchment-10);
+      background-image: radial-gradient(
+        120% 90% at 50% 45%,
+        rgb(255 250 235 / 0.55),
+        rgb(255 250 235 / 0) 55%,
+        rgb(140 70 30 / 0.3) 100%
+      );
+      box-shadow: inset 0 0 22px rgb(140 70 30 / 0.3);
+      clip-path: inset(0 -1rem calc((1 - var(--open)) * 100% - 0.75rem) -1rem);
+      visibility: hidden;
+      transition:
+        --open 0.6s cubic-bezier(0.6, 0, 0.2, 1),
+        visibility 0s linear 0.6s;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: visibility 0s;
+      }
+
+      @media (width > 56.25rem) {
+        position: static;
+        z-index: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 2rem;
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        clip-path: none;
+        visibility: visible;
+        transition: none;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: -0.5rem;
+        top: calc(var(--open) * 100% - 0.5625rem);
+        height: 1.125rem;
+        border-radius: 0.5625rem;
+        background: linear-gradient(#6a4524, #c9a271 22%, #f6e8d2 48%, #d9b98a 70%, #6a4524);
+        box-shadow: 0 4px 10px rgb(10 0 3 / 0.5);
+
+        @media (width > 56.25rem) {
+          display: none;
+        }
+      }
+
+      &.is-open {
+        --open: 1;
+        visibility: visible;
+        transition: --open 0.6s cubic-bezier(0.6, 0, 0.2, 1);
+
+        @media (prefers-reduced-motion: reduce) {
+          transition: none;
+        }
+      }
+
+      ul {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+
+        @media (width > 56.25rem) {
+          flex-direction: row;
+          gap: 1.75rem;
+        }
+      }
+
+      a {
+        position: relative;
+        display: inline-block;
+        font-family: var(--ff-grenze);
+        font-size: clamp(var(--fs-24), 6svh, var(--fs-40));
+        font-weight: var(--fw-semibold);
+        line-height: var(--lh-110);
+        transition: color 0.2s ease;
+
+        @media (width > 56.25rem) {
+          font-size: var(--fs-20);
+        }
+
+        &::after {
+          content: "";
+          position: absolute;
+          left: calc(50% - 0.3rem);
+          bottom: -0.75rem;
+          width: 0.6rem;
+          height: 0.75rem;
+          background-color: var(--clr-flame-10);
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 0C6 3 9 4.5 9 7.6A4 4 0 0 1 1 7.6C1 5.6 2.4 4.6 3 3.2 3.6 4.4 4.2 4.8 4.6 4.8 4.4 3 4.4 1.6 5 0Z'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+          transform: scale(0);
+          transform-origin: bottom center;
+          transition: transform 0.4s ease-out;
+
+          @media (width <= 56.25rem) {
+            left: -1.25rem;
+            bottom: 0.6em;
+          }
+        }
+
+        &[aria-current="location"]::after {
+          transform: scale(1);
+        }
+
+        &:hover {
+          color: #8a2614;
+        }
+      }
+
+      .header__languages-container a {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        font-family: var(--ff-alegreya-sans);
+        font-size: var(--fs-16);
+        font-weight: var(--fw-bold);
+        letter-spacing: var(--ls-pos-1);
+        color: var(--clr-parchment-10);
+        background: radial-gradient(circle at 40% 35%, #b5361c, #8a2614 70%);
+        box-shadow:
+          inset 0 0 0 3px #9c2414,
+          inset 0 0 0 4px rgb(60 10 6 / 0.5),
+          1px 2px 3px rgb(34 9 13 / 0.35);
+
+        @media (width > 56.25rem) {
+          width: 2.25rem;
+          font-size: var(--fs-14);
+        }
+
+        &::after {
+          display: none;
+        }
+
+        &:hover {
+          color: var(--clr-bone-10);
+        }
+      }
+    }
+  }
+
+  @property --open {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  :global(html.home-intro-pending) .header__scroll-container {
+    clip-path: inset(-3rem calc((1 - var(--unroll)) * 50% - 0.5625rem));
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<script>
+  let isStickyHeaderInitialized = false;
+  let sectionObserver;
+  const desktopQuery = window.matchMedia("(width > 56.25rem)");
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.addEventListener("astro:page-load", () => {
+    activateHamburgerMenu();
+    initStickyHeader();
+    updateHeaderState();
+    watchSections();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".header__nav, .header__hamburger-btn")) return;
+    closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    if (event.key !== "Escape" || hamburgerBtn?.getAttribute("aria-expanded") !== "true") return;
+
+    closeMenu();
+    hamburgerBtn.focus();
+  });
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target.closest("a[href]");
+      if (!link || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      if (link.classList.contains("skip-to-content")) return;
+
+      const url = new URL(link.href);
+      const isSamePage =
+        url.origin === window.location.origin &&
+        normalizePath(url.pathname) === normalizePath(window.location.pathname) &&
+        url.search === window.location.search;
+      if (!isSamePage) return;
+
+      const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+      if (url.hash && !target) return;
+
+      event.preventDefault();
+      closeMenu();
+
+      const behavior = reducedMotionQuery.matches ? "auto" : "smooth";
+
+      if (!target) {
+        window.scrollTo({ top: 0, behavior });
+        if (window.location.hash) history.replaceState(history.state, "", url.pathname + url.search);
+        return;
+      }
+
+      target.scrollIntoView({ behavior, block: "start" });
+      history.replaceState(history.state, "", url.hash);
+
+      if (behavior === "smooth") {
+        const settledTop =
+          (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+          (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+
+        window.addEventListener(
+          "scrollend",
+          () => {
+            const offset = target.getBoundingClientRect().top - settledTop;
+            if (Math.abs(offset) > 1 && Math.abs(offset) < 160) target.scrollIntoView({ behavior, block: "start" });
+          },
+          { once: true },
+        );
+      }
+
+      if (!target.matches("a[href], button, input, select, textarea, [tabindex]"))
+        target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    },
+    { capture: true },
+  );
+
+  desktopQuery.addEventListener("change", () => {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    const navBar = document.querySelector(".header__nav");
+
+    if (hamburgerBtn && navBar) setNavAttributes(hamburgerBtn, navBar);
+  });
+
+  function setNavAttributes(hamburgerBtn, navBar) {
+    const isOpen = navBar.classList.contains("is-open");
+    const isReachable = isOpen || desktopQuery.matches;
+
+    navBar.inert = !isReachable;
+    hamburgerBtn.setAttribute("aria-expanded", String(isOpen));
+    hamburgerBtn.setAttribute("aria-label", isOpen ? hamburgerBtn.dataset.labelClose : hamburgerBtn.dataset.labelOpen);
+
+    document.querySelectorAll("main, footer").forEach((element) => {
+      element.inert = isOpen && !desktopQuery.matches;
+    });
+  }
+
+  function normalizePath(path) {
+    return path.replace(/\/+$/, "") || "/";
+  }
+
+  function closeMenu() {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    const navBar = document.querySelector(".header__nav");
+
+    if (!hamburgerBtn || !navBar || !navBar.classList.contains("is-open")) return;
+
+    hamburgerBtn.classList.remove("is-active");
+    navBar.classList.remove("is-open");
+    setNavAttributes(hamburgerBtn, navBar);
+  }
+
+  function activateHamburgerMenu() {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    const navBar = document.querySelector(".header__nav");
+
+    if (hamburgerBtn.dataset.initialized === "true") return;
+    hamburgerBtn.dataset.initialized = "true";
+
+    hamburgerBtn.addEventListener("click", () => {
+      if (navBar.classList.contains("is-open")) {
+        closeMenu();
+        return;
+      }
+
+      hamburgerBtn.classList.add("is-active");
+      navBar.classList.add("is-open");
+      setNavAttributes(hamburgerBtn, navBar);
+    });
+
+    setNavAttributes(hamburgerBtn, navBar);
+  }
+
+  function updateHeaderState() {
+    const header = document.querySelector("#header");
+    if (!header) return;
+
+    const headerIsSticking = header.classList.contains("sticking");
+
+    if (window.scrollY > 400 && !headerIsSticking) {
+      header.classList.add("sticking");
+      closeMenu();
+    } else if (window.scrollY < 5 && headerIsSticking) {
+      header.classList.remove("sticking");
+      closeMenu();
+    }
+
+    const night = document.querySelector("[data-night]");
+    const isNight = Boolean(night) && night.getBoundingClientRect().top < window.innerHeight * 0.5;
+    header.classList.toggle("header--night", isNight);
+  }
+
+  function initStickyHeader() {
+    if (isStickyHeaderInitialized) return;
+    isStickyHeaderInitialized = true;
+
+    window.addEventListener("scroll", updateHeaderState, { passive: true });
+  }
+
+  function watchSections() {
+    sectionObserver?.disconnect();
+
+    const links = document.querySelectorAll(".header__nav a[data-section]");
+    const sections = [...links].map((link) => document.getElementById(link.dataset.section)).filter(Boolean);
+    if (!sections.length) return;
+
+    sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const link = document.querySelector(`.header__nav a[data-section="${entry.target.id}"]`);
+          if (entry.isIntersecting) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      },
+      { rootMargin: "-40% 0px -59% 0px" },
+    );
+
+    sections.forEach((section) => sectionObserver.observe(section));
+  }
+</script>

@@ -1,0 +1,15 @@
+---
+import Thanks from "../../components/pages/Thanks.astro";
+
+const text =
+  "Obrigado. Respondo no prazo de um dia, normalmente antes. Se a data estiver livre, envio os dados para o sinal, e o dia fica seu assim que o sinal estiver pago.";
+
+const copy = {
+  meta: { title: "Pedido de marcação enviado | Sleeping Dragon", description: text },
+  title: "O seu pedido chegou",
+  text,
+  button: "Voltar à página inicial",
+};
+---
+
+<Thanks copy={copy} />

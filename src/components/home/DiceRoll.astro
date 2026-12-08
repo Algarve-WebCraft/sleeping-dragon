@@ -1,0 +1,235 @@
+---
+const { copy } = Astro.props;
+---
+
+<section id="new-players" class="dice-section cmp-velvet" aria-labelledby="dice-heading">
+  <div class="wrapper wrapper--wide dice__grid-container">
+    <h2 id="dice-heading" class="cmp-main-heading" data-animate="slide-right">
+      {copy.title}
+    </h2>
+    <p class="dice__rule">{copy.rule}</p>
+
+    <div
+      class="dice__roller-container"
+      data-scenarios={JSON.stringify(copy.scenarios)}
+      data-results={JSON.stringify(copy.results)}
+      data-roll-again={copy.rollAgain}
+    >
+      <p class="dice__scenario">{copy.scenarios[0].text}</p>
+
+      <div class="dice__tray">
+        <div class="dice__shadow"></div>
+        <svg class="dice__flat" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 8L86 29V71L50 92L14 71V29Z" class="dice__flat-body"></path>
+          <path d="M50 30L72 68H28Z" class="dice__flat-face"></path>
+          <path d="M50 30V8M50 30L14 29M50 30L86 29M72 68L86 29M72 68L86 71M72 68L50 92M28 68L14 29M28 68L14 71M28 68L50 92"></path>
+          <text x="50" y="58.5" class="dice__flat-number">
+            20
+          </text>
+        </svg>
+        <canvas class="dice__canvas" aria-hidden="true" hidden></canvas>
+      </div>
+
+      <div class="dice__controls-container">
+        <button class="cmp-main-btn dice__button" type="button">
+          {copy.roll}
+        </button>
+        <p class="dice__result" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="dice__levels-container">
+      <h3 class="cmp-small-heading">{copy.levelsTitle}</h3>
+      <ul>
+        {copy.levels.map((level) => (
+          <li>
+            <strong>{level.title}</strong>
+            <span>{level.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@scripts/diceRoll.js";
+</script>
+
+<style>
+  .dice-section {
+    --velvet-top: var(--clr-velvet-70);
+    --sheen: 0.14;
+    --velvet-bottom: var(--clr-velvet-40);
+    --sheen-x: 35%;
+    padding-block: clamp(5rem, 8vw + 1rem, 9rem);
+
+    .dice__grid-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "title" "rule" "scenario" "tray" "controls" "levels";
+      align-content: start;
+
+      @media (width > 56.25rem) {
+        grid-template-columns: minmax(0, 6fr) minmax(0, 1fr) minmax(0, 5fr);
+        grid-template-areas:
+          "title . tray"
+          "rule . tray"
+          "scenario . tray"
+          "controls . tray"
+          "levels levels levels";
+        grid-template-rows: auto auto auto 1fr auto;
+      }
+    }
+
+    h2 {
+      grid-area: title;
+    }
+
+    .dice__rule {
+      grid-area: rule;
+      max-width: 56ch;
+    }
+
+    .dice__roller-container {
+      display: contents;
+    }
+
+    .dice__scenario,
+    .dice__controls-container {
+      max-width: 38rem;
+      padding-left: 1.25rem;
+      border-left: 3px solid var(--clr-flame-10);
+    }
+
+    .dice__scenario {
+      grid-area: scenario;
+      margin-top: 2rem;
+      padding-top: 0.25rem;
+      font-family: var(--ff-grenze);
+      font-size: var(--fs-24);
+      font-weight: var(--fw-medium);
+      line-height: var(--lh-110);
+    }
+
+    .dice__controls-container {
+      grid-area: controls;
+      padding-top: 1.25rem;
+
+      .dice__result {
+        min-height: 3.2em;
+        margin-top: 1rem;
+        max-width: 48ch;
+        font-weight: var(--fw-medium);
+
+        &.is-nat20 {
+          color: var(--clr-flame-30);
+          font-weight: var(--fw-bold);
+        }
+
+        &.is-nat1 {
+          color: #b9cf8e;
+          font-weight: var(--fw-bold);
+        }
+      }
+    }
+
+    .dice__tray {
+      grid-area: tray;
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(78vw, 30rem, 44svh);
+      aspect-ratio: 1;
+      justify-self: center;
+      align-self: center;
+      margin-top: 1.5rem;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 40% 35%, rgb(255 120 60 / 0.12), rgb(255 120 60 / 0) 60%), var(--clr-felt-10);
+      border: 0.5rem solid var(--clr-rust-10);
+      box-shadow:
+        inset 0 10px 30px rgb(0 0 0 / 0.7),
+        inset 0 0 0 2px rgb(226 169 72 / 0.35),
+        0 0 0 1px rgb(226 169 72 / 0.4),
+        -14px 20px 40px rgb(10 0 3 / 0.55);
+
+      @media (width > 56.25rem) {
+        width: min(100%, 30rem);
+        margin-top: 0;
+      }
+
+      canvas,
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      svg {
+        inset: 22%;
+        width: 56%;
+        height: 56%;
+        fill: none;
+        stroke: rgb(34 9 13 / 0.55);
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+      }
+
+      .dice__flat-body {
+        fill: var(--clr-flame-10);
+      }
+
+      .dice__flat-face {
+        fill: var(--clr-flame-20);
+      }
+
+      .dice__flat-number {
+        fill: var(--clr-ink-10);
+        stroke: none;
+        font-family: var(--ff-grenze);
+        font-size: 17px;
+        font-weight: var(--fw-semibold);
+        text-anchor: middle;
+      }
+    }
+
+    .dice__shadow {
+      position: absolute;
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: radial-gradient(rgb(0 0 0 / 0.6), rgb(0 0 0 / 0) 70%);
+      translate: 4% 10%;
+    }
+
+    .dice__levels-container {
+      grid-area: levels;
+      margin-top: clamp(3rem, 5vw, 4rem);
+
+      ul {
+        display: grid;
+        gap: 1rem 3rem;
+        max-width: 46rem;
+        margin-top: 1.25rem;
+      }
+
+      li {
+        display: grid;
+        grid-template-columns: 8rem 1fr;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgb(226 169 72 / 0.3);
+      }
+
+      strong {
+        font-family: var(--ff-grenze);
+        font-size: var(--fs-20);
+        font-weight: var(--fw-semibold);
+        line-height: var(--lh-110);
+        color: var(--clr-gold-10);
+      }
+    }
+  }
+</style>

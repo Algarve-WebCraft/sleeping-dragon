@@ -1,0 +1,167 @@
+---
+import BurntPaper from "../BurntPaper.astro";
+
+const { copy } = Astro.props;
+---
+
+<section id="faq" class="faq-section cmp-velvet" aria-labelledby="faq-heading">
+  <div class="wrapper wrapper--wide faq__grid-container">
+    <div class="faq__heading-container">
+      <h2 id="faq-heading" class="cmp-main-heading" data-animate="slide-right">
+        {copy.title}
+      </h2>
+    </div>
+
+    <div class="faq__sheet-container" data-animate="slide-left">
+      <div class="faq__sheet">
+        <BurntPaper />
+        {copy.items.map((item) => (
+          <details name="faq">
+            <summary>{item.question}</summary>
+            <div class="faq__answer">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@scripts/faqFire.js";
+</script>
+
+<style>
+  .faq-section {
+    --velvet-top: var(--clr-velvet-30);
+    --velvet-bottom: var(--clr-velvet-20);
+    --sheen-x: 20%;
+    --sun-x: 14px;
+    padding-block: clamp(5rem, 8vw + 1rem, 9rem);
+
+    .faq__grid-container {
+      display: grid;
+      gap: 2rem;
+
+      @media (width > 56.25rem) {
+        grid-template-columns: repeat(12, 1fr);
+        column-gap: 1.5rem;
+      }
+    }
+
+    .faq__heading-container {
+      @media (width > 56.25rem) {
+        grid-column: 1 / span 4;
+      }
+
+      h2 {
+        @media (width > 56.25rem) {
+          position: sticky;
+          top: calc(var(--header-height) + 2rem);
+        }
+      }
+    }
+
+    .faq__sheet-container {
+      @media (width <= 56.25rem) {
+        max-width: 40rem;
+      }
+
+      @media (width > 56.25rem) {
+        grid-column: 6 / -1;
+      }
+    }
+
+    .faq__sheet {
+      --focus-clr: var(--clr-ink-10);
+      position: relative;
+      z-index: 0;
+      padding: clamp(0.75rem, 2vw, 1rem) clamp(1.5rem, 3vw, 2.5rem);
+      color: var(--clr-ink-10);
+    }
+  }
+
+  .faq__sheet {
+    details {
+      border-bottom: 1px solid rgb(34 9 13 / 0.16);
+      border-radius: 4px;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &[open] summary::after {
+        scale: 1.25;
+        opacity: 1;
+        animation: flicker 0.9s ease-in-out infinite alternate;
+      }
+
+      &.is-burning .faq__answer {
+        clip-path: inset(0 0 calc(100% - var(--burn)) 0);
+      }
+    }
+
+    summary {
+      position: relative;
+      display: block;
+      padding: 1.25rem 2.5rem 1.25rem 0;
+      font-family: var(--ff-grenze);
+      font-size: var(--fs-20);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-110);
+      cursor: pointer;
+      list-style: none;
+      transition: color 0.2s ease;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        right: 0.25rem;
+        top: calc(50% - 0.75rem);
+        width: 1.25rem;
+        height: 1.5rem;
+        background: linear-gradient(to top, var(--clr-flame-10), var(--clr-flame-20) 55%, var(--clr-flame-30));
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 0C6 3 9 4.5 9 7.6A4 4 0 0 1 1 7.6C1 5.6 2.4 4.6 3 3.2 3.6 4.4 4.2 4.8 4.6 4.8 4.4 3 4.4 1.6 5 0Z'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+        scale: 0.65;
+        opacity: 0.75;
+        transform-origin: bottom center;
+        transition:
+          scale 0.3s ease,
+          opacity 0.3s ease;
+      }
+
+      &:hover {
+        color: #8f2a14;
+
+        &::after {
+          opacity: 1;
+        }
+      }
+    }
+
+    p {
+      max-width: 62ch;
+      padding-bottom: 1.5rem;
+    }
+  }
+
+  @keyframes flicker {
+    0% {
+      scale: 1.15 1.2;
+    }
+
+    50% {
+      scale: 1.25 1.1;
+    }
+
+    100% {
+      scale: 1.1 1.3;
+    }
+  }
+</style>

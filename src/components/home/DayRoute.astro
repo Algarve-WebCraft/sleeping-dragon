@@ -1,0 +1,348 @@
+---
+import mapUrl from "../../assets/maps/day-map.svg?url";
+import { smoothPath } from "@scripts/smoothPath.js";
+
+const { copy } = Astro.props;
+
+const stops = [
+  { point: [1000, 676], label: [1000, 722], moment: "lantern" },
+  { point: [840, 590], label: [840, 626], moment: "coins" },
+  { point: [620, 618], label: [620, 656], moment: "dust" },
+  { point: [440, 542], label: [440, 580], moment: "campfire" },
+  { point: [225, 646], label: [225, 690], moment: "arcane" },
+  { point: [330, 250], label: [330, 292], moment: "fireball" },
+  { point: [1000, 606], label: [1000, 568], moment: "levelup" },
+];
+
+const route = smoothPath([
+  stops[0].point,
+  [930, 646],
+  stops[1].point,
+  [760, 622],
+  stops[2].point,
+  [530, 584],
+  stops[3].point,
+  [330, 596],
+  stops[4].point,
+  [170, 548],
+  [196, 430],
+  [252, 344],
+  [300, 282],
+  stops[5].point,
+  [450, 206],
+  [600, 222],
+  [760, 238],
+  [870, 340],
+  [950, 450],
+  [990, 540],
+  stops[6].point,
+]);
+---
+
+<section
+  id="the-day"
+  class="day-section cmp-velvet"
+  aria-labelledby="day-heading"
+  data-stops={JSON.stringify(stops.map((stop) => stop.point))}
+  data-moments={JSON.stringify(stops.map((stop) => stop.moment))}
+>
+  <div class="wrapper wrapper--wide">
+    <div class="day__intro-container">
+      <h2 id="day-heading" class="cmp-main-heading" data-animate="slide-right">
+        {copy.title}
+      </h2>
+      <p data-animate="fade-in">{copy.intro}</p>
+    </div>
+
+    <div class="day__stage-container">
+      <ol class="day__stops-container">
+        {copy.stops.map((stop, index) => (
+          <li class="day__stop-block" data-stop={index}>
+            <time datetime={stop.time}>{stop.time}</time>
+            <h3 class="cmp-small-heading">{stop.title}</h3>
+            <p class="day__stop-text">{stop.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="day__map-container cmp-paper" aria-hidden="true">
+        <div class="day__map-inner-container">
+          <img src={mapUrl} width="1200" height="800" alt="" loading="lazy" decoding="async" />
+          <svg class="day__route" viewBox="0 0 1200 800">
+            <mask id="day-route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="800">
+              <path class="day__route-mask" d={route}></path>
+            </mask>
+            <path class="day__route-line" d={route} mask="url(#day-route-reveal)"></path>
+            {stops.map((stop) => (
+              <circle class="day__route-stop" cx={stop.point[0]} cy={stop.point[1]} r="7" />
+            ))}
+            {copy.stops.map((stop, index) => (
+              <text class="day__route-label" x={stops[index].label[0]} y={stops[index].label[1]}>
+                {stop.label}
+              </text>
+            ))}
+            <g class="day__token" transform={`translate(${stops[0].point.join(" ")})`}>
+              <circle r="15" class="day__token-base"></circle>
+              <circle r="10.5" class="day__token-figure"></circle>
+              <path d="M -5 -3 Q 0 -9 5 -3" class="day__token-hood"></path>
+            </g>
+          </svg>
+          <canvas class="day__fog"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "@scripts/dayRoute.js";
+</script>
+
+<style>
+  .day-section {
+    --velvet-top: var(--clr-velvet-50);
+    --velvet-bottom: var(--clr-rust-10);
+    --sheen-x: 80%;
+    padding-block: clamp(5rem, 8vw + 1rem, 9rem) clamp(3rem, 5vw, 5rem);
+
+    .day__intro-container {
+      display: grid;
+      gap: 0 3rem;
+      margin-bottom: clamp(2rem, 4vw, 3.5rem);
+
+      @media (width > 56.25rem) {
+        grid-template-columns: repeat(12, 1fr);
+        align-items: end;
+      }
+
+      h2 {
+        @media (width > 56.25rem) {
+          grid-column: 1 / span 5;
+          margin-bottom: 0;
+        }
+      }
+
+      p {
+        max-width: 56ch;
+
+        @media (width > 56.25rem) {
+          grid-column: 7 / -1;
+        }
+      }
+    }
+
+    .day__stage-container {
+      display: grid;
+      gap: 2rem;
+
+      @media (width > 64rem) {
+        grid-template-columns: 4fr 8fr;
+        align-items: center;
+        gap: 3rem;
+      }
+    }
+
+    .day__stops-container {
+      display: grid;
+      gap: 1.5rem;
+
+      @media (width <= 64rem) {
+        order: 2;
+        gap: 0;
+      }
+    }
+
+    .day__map-container {
+      position: relative;
+      overflow: hidden;
+
+      @media (width <= 64rem) {
+        position: sticky;
+        top: calc(var(--header-height) + 0.5rem);
+        z-index: 2;
+        height: 42svh;
+        order: 1;
+      }
+    }
+
+    .day__map-inner-container {
+      position: relative;
+      aspect-ratio: 3 / 2;
+
+      @media (width <= 64rem) {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 45rem;
+        will-change: transform;
+      }
+
+      img,
+      svg,
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      canvas {
+        pointer-events: none;
+      }
+    }
+  }
+
+  .day__stop-block {
+    position: relative;
+    padding-left: 1.5rem;
+    transition: opacity 0.3s ease;
+
+    @media (width <= 64rem) {
+      padding-block: 3rem 2rem;
+      min-height: 40svh;
+    }
+
+    &:last-child {
+      @media (width <= 64rem) {
+        min-height: 0;
+      }
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55rem;
+      width: 0.75rem;
+      height: 0.9rem;
+      background-color: var(--clr-flame-20);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 0C6 3 9 4.5 9 7.6A4 4 0 0 1 1 7.6C1 5.6 2.4 4.6 3 3.2 3.6 4.4 4.2 4.8 4.6 4.8 4.4 3 4.4 1.6 5 0Z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      transform: scale(0);
+      transform-origin: bottom center;
+      transition: transform 0.35s ease-out;
+
+      @media (width <= 64rem) {
+        top: 3.55rem;
+      }
+    }
+
+    &.is-current::before {
+      transform: scale(1);
+    }
+
+    &.is-current time {
+      animation: blaze 1.1s ease-out;
+    }
+
+    time {
+      display: block;
+      color: var(--clr-gold-10);
+      font-family: var(--ff-grenze);
+      font-size: var(--fs-36);
+      font-weight: var(--fw-medium);
+      line-height: var(--lh-100);
+    }
+
+    h3 {
+      margin-top: 0.25rem;
+      font-size: var(--fs-20);
+    }
+
+    .day__stop-text {
+      max-width: 44ch;
+      margin-top: 0.5rem;
+    }
+  }
+
+  .day-section.is-pinned .day__stops-container {
+    gap: 0.75rem;
+  }
+
+  .day-section.is-pinned .day__stop-block {
+    time {
+      font-size: var(--fs-28);
+    }
+
+    &:not(.is-current) .day__stop-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    &:not(.is-current) h3 {
+      font-weight: var(--fw-medium);
+    }
+  }
+
+  .day__route {
+    overflow: visible;
+
+    .day__route-mask {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 18;
+      stroke-linecap: round;
+    }
+
+    .day__route-line {
+      fill: none;
+      stroke: var(--clr-flame-10);
+      stroke-width: 4;
+      stroke-dasharray: 11 9;
+      stroke-linecap: round;
+    }
+
+    .day__route-stop {
+      fill: var(--clr-parchment-10);
+      stroke: var(--clr-ink-10);
+      stroke-width: 2.5;
+    }
+
+    .day__route-label {
+      font-family: var(--ff-grenze);
+      font-size: 26px;
+      font-weight: var(--fw-semibold);
+      text-anchor: middle;
+      fill: var(--clr-ink-10);
+      stroke: var(--clr-parchment-10);
+      stroke-width: 7px;
+      stroke-linejoin: round;
+      paint-order: stroke fill;
+    }
+
+    .day__token-base {
+      fill: var(--clr-ink-10);
+    }
+
+    .day__token-figure {
+      fill: var(--clr-flame-10);
+      stroke: var(--clr-parchment-10);
+      stroke-width: 2;
+    }
+
+    .day__token-hood {
+      fill: none;
+      stroke: var(--clr-parchment-10);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+  }
+
+  @keyframes blaze {
+    0% {
+      color: #fff6d6;
+      text-shadow:
+        0 0 12px var(--clr-flame-30),
+        0 0 40px var(--clr-flame-10);
+    }
+
+    100% {
+      text-shadow: 0 0 0 rgb(232 80 31 / 0);
+    }
+  }
+</style>

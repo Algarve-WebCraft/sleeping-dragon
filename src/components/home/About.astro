@@ -1,0 +1,93 @@
+---
+import { Image } from "astro:assets";
+import photo from "../../assets/images/owner-photo.jpg";
+
+const { copy } = Astro.props;
+---
+
+<section class="about-section cmp-velvet" aria-labelledby="about-heading">
+  <div class="wrapper about__grid-container">
+    <h2 id="about-heading" class="cmp-main-heading" data-animate="slide-right">
+      {copy.title}
+    </h2>
+    <div class="about__photo-container" data-animate="shutter-vertical">
+      <div class="cmp-paper cmp-photo">
+        <Image
+          src={photo}
+          alt={copy.alt}
+          width={564}
+          height={705}
+          fit="cover"
+          position="top"
+          format="webp"
+          layout="constrained"
+        />
+      </div>
+    </div>
+    <div class="about__text-container" data-animate="fade-in">
+      {copy.paragraphs.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-section {
+    --velvet-top: var(--clr-velvet-40);
+    --velvet-bottom: var(--clr-velvet-50);
+    --sun-x: 10px;
+    padding-bottom: clamp(5rem, 8vw + 1rem, 9rem);
+
+    .about__grid-container {
+      display: grid;
+      gap: 2rem;
+
+      @media (width > 56.25rem) {
+        grid-template-columns: repeat(12, 1fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 1.5rem;
+        row-gap: 0;
+      }
+    }
+
+    h2 {
+      @media (width > 56.25rem) {
+        grid-column: 7 / -1;
+        grid-row: 1;
+        align-self: start;
+        margin-top: calc(50% - 6rem);
+      }
+    }
+
+    .about__photo-container {
+      padding: 0.5rem;
+
+      @media (width <= 56.25rem) {
+        max-width: 26rem;
+      }
+
+      @media (width > 56.25rem) {
+        grid-column: 1 / span 5;
+        grid-row: 1 / span 2;
+        margin-top: -4rem;
+      }
+
+      .cmp-photo {
+        rotate: -1.5deg;
+      }
+    }
+
+    .about__text-container {
+      display: grid;
+      gap: 1.25rem;
+      max-width: 60ch;
+
+      @media (width > 56.25rem) {
+        grid-column: 7 / -1;
+        grid-row: 2;
+        align-self: start;
+      }
+    }
+  }
+</style>

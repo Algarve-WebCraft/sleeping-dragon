@@ -1,0 +1,23 @@
+---
+import Credit from "../Credit.astro";
+---
+
+<footer id="footer" class="footer-section cmp-velvet">
+  <div class="wrapper wrapper--wide">
+    <Credit />
+  </div>
+</footer>
+
+<style>
+  .footer-section {
+    --velvet-top: var(--clr-velvet-10);
+    --velvet-bottom: var(--clr-velvet-10);
+    box-shadow: none;
+    padding-block: 0 1.25rem;
+
+    .wrapper {
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import { Font } from "astro:assets";
+import { getLocale, getLocalizedPath, getCurrentPage } from "@i18n/utils";
+import { defaultLocale } from "@i18n/routes";
+import { languages } from "@i18n/ui";
+
+const { pageTitle, pageDescription, ogImage = "/assets/logos/og-logo.webp", structuredData, noindex } = Astro.props;
+const origin = Astro.site ?? Astro.url;
+const pageUrl = new URL(Astro.url.pathname, origin).href;
+const ogImageUrl = new URL(ogImage, origin).href;
+
+const currentPage = getCurrentPage(getLocale(Astro.currentLocale), Astro.url.pathname);
+const alternates = Object.entries(languages).map(([code, language]) => ({
+  hreflang: language.htmlLang,
+  href: new URL(getLocalizedPath(code, currentPage), origin).href,
+}));
+const defaultHref = new URL(getLocalizedPath(defaultLocale, currentPage), origin).href;
+const homePaths = Object.keys(languages).map((code) => getLocalizedPath(code, "home").replace(/\/+$/, "") || "/");
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="generator" content={Astro.generator} />
+<meta name="description" content={pageDescription} />
+<link rel="canonical" href={pageUrl} />
+<meta name="theme-color" content="#2a0710" />
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={pageDescription} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:url" content={pageUrl} />
+<meta property="og:type" content="website" />
+{alternates.map((alt) => (
+  <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+))}
+<link rel="alternate" hreflang="x-default" href={defaultHref} />
+{structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+<link rel="icon" type="image/x-icon" href="/assets/logos/favicon.ico" />
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logos/favicon-logo-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logos/favicon-logo-32.png" />
+<Font cssVariable="--ff-grenze-gotisch" preload />
+<Font cssVariable="--ff-grenze" />
+<Font cssVariable="--ff-alegreya-sans" />
+<script is:inline define:vars={{ homePaths }}>
+  (() => {
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    const isHome = homePaths.includes(path);
+
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (isHome && !reducedMotion && sessionStorage.getItem("home-intro-complete") !== "true") {
+      document.documentElement.classList.add("home-intro-pending");
+      setTimeout(() => document.documentElement.classList.remove("home-intro-pending"), 4000);
+    }
+  })();
+</script>
+<title>{pageTitle}</title>

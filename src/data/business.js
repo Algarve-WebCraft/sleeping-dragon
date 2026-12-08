@@ -1,0 +1,23 @@
+export const business = {
+  name: "Sleeping Dragon",
+  dm: "George",
+  since: 2019,
+  startedIn: "Faro",
+  email: "samuska@gmail.com",
+  whatsapp: "+351 915 705 514",
+  whatsappLink: "https://wa.me/351915705514",
+  players: { min: 3, max: 6 },
+  minAge: 10,
+  adultUnder: 14,
+  prices: { small: 140, large: 190, deposit: 50, eastTravel: 30 },
+  times: {
+    arrive: "09:30",
+    sessionZero: "10:00",
+    adventure: "10:45",
+    lunch: "13:00",
+    dungeon: "14:00",
+    finale: "17:00",
+    epilogue: "18:00",
+  },
+  cancelDays: 14,
+};
