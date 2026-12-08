@@ -73,12 +73,7 @@ document.addEventListener("astro:page-load", () => {
 
 function lowPower() {
   const connection = navigator.connection;
-  return (
-    (navigator.hardwareConcurrency || 8) <= 4 ||
-    (navigator.deviceMemory || 8) <= 4 ||
-    Boolean(connection?.saveData) ||
-    /2g/.test(connection?.effectiveType || "")
-  );
+  return Boolean(connection?.saveData) || /2g/.test(connection?.effectiveType || "");
 }
 
 function introCue() {
