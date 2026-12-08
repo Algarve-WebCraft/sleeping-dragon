@@ -25,7 +25,7 @@
           top left / 14px 360px repeat-y,
         url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='360'><filter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='14' height='360'><feTurbulence type='fractalNoise' baseFrequency='0.15 0.03' numOctaves='3' seed='13' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 0 0 0 0 0.5 0 0 0 0 0 0 0 0 0 1'/><feDisplacementMap in='SourceGraphic' scale='7' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='-20' y='-20' width='30' height='400' filter='url(%23f)'/></svg>")
           top right / 14px 360px repeat-y,
-        linear-gradient(#000 0 0) center / calc(100% - 28px) 100% no-repeat;
+        linear-gradient(#000 0 0) center / calc(100% - 16px) 100% no-repeat;
 
       &::before {
         content: "";
@@ -52,15 +52,13 @@
             rgb(140 70 30 / 0.3) 100%
           ),
           var(--clr-parchment-10);
-        outline: 1px solid rgb(59 26 16 / 0.35);
-        outline-offset: -6px;
         box-shadow: inset 0 0 22px rgb(140 70 30 / 0.35);
         mask:
           url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='14'><filter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='360' height='14'><feTurbulence type='fractalNoise' baseFrequency='0.03 0.15' numOctaves='3' seed='21' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 0 0 0 0 0.5 0 0 0 0 0 0 0 0 0 1'/><feDisplacementMap in='SourceGraphic' scale='7' xChannelSelector='G' yChannelSelector='R'/></filter><rect x='-20' y='4' width='400' height='30' filter='url(%23f)'/></svg>")
             top left / 360px 14px repeat-x,
           url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='14'><filter id='f' filterUnits='userSpaceOnUse' x='0' y='0' width='360' height='14'><feTurbulence type='fractalNoise' baseFrequency='0.03 0.15' numOctaves='3' seed='17' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0 0 0 0 0 0.5 0 0 0 0 0 0 0 0 0 1'/><feDisplacementMap in='SourceGraphic' scale='7' xChannelSelector='G' yChannelSelector='R'/></filter><rect x='-20' y='-20' width='400' height='30' filter='url(%23f)'/></svg>")
             bottom left / 360px 14px repeat-x,
-          linear-gradient(#000 0 0) center / 100% calc(100% - 28px) no-repeat;
+          linear-gradient(#000 0 0) center / 100% calc(100% - 16px) no-repeat;
       }
 
       &::after {

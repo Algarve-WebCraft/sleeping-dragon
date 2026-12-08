@@ -27,7 +27,9 @@ function makeCanvas(width, height) {
   return [canvas, canvas.getContext("2d")];
 }
 
-function paintSkin(THREE) {
+let skinCanvases;
+
+function paintSkinCanvases() {
   const width = 512;
   const height = 1024;
   const [colourCanvas, colour] = makeCanvas(width, height);
@@ -148,6 +150,12 @@ function paintSkin(THREE) {
   }
   normalContext.putImageData(normals, 0, 0);
 
+  return { colourCanvas, normalCanvas, glowCanvas };
+}
+
+function paintSkin(THREE) {
+  skinCanvases ??= paintSkinCanvases();
+  const { colourCanvas, normalCanvas, glowCanvas } = skinCanvases;
   const texture = (canvas, srgb) => {
     const map = new THREE.CanvasTexture(canvas);
     map.wrapS = THREE.RepeatWrapping;

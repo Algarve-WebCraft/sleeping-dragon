@@ -91,17 +91,17 @@ const playerCounts = Array.from(
         ))}
       </fieldset>
 
-      <div class="book__field-block book__field-block--third">
+      <div class="book__field-block book__field-block--contact">
         <label for="book-name">{fields.name}</label>
         <input id="book-name" type="text" name="name" required autocomplete="name" />
       </div>
 
-      <div class="book__field-block book__field-block--third">
+      <div class="book__field-block book__field-block--contact">
         <label for="book-email">{fields.email}</label>
         <input id="book-email" type="email" name="email" required autocomplete="email" />
       </div>
 
-      <div class="book__field-block book__field-block--third">
+      <div class="book__field-block book__field-block--contact">
         <label for="book-phone">
           {fields.phone} <span>({fields.optional})</span>
         </label>
@@ -189,6 +189,7 @@ const playerCounts = Array.from(
 
         a {
           font-weight: var(--fw-bold);
+          white-space: nowrap;
           text-decoration: underline;
           text-decoration-color: var(--clr-flame-20);
           text-decoration-thickness: 2px;
@@ -234,12 +235,13 @@ const playerCounts = Array.from(
     position: relative;
     z-index: 1;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem 1.5rem;
     padding: clamp(1.5rem, 3vw, 2.5rem);
     color: var(--clr-ink-10);
 
     @media (width > 37.5rem) {
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
     @media (width > 56.25rem) {
@@ -253,11 +255,18 @@ const playerCounts = Array.from(
 
     .book__field-block {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.375rem;
       align-content: start;
 
       @media (width > 37.5rem) {
         grid-column: span 3;
+      }
+    }
+
+    .book__field-block--contact {
+      @media (width > 56.25rem) {
+        grid-column: span 2;
       }
     }
 
@@ -295,6 +304,7 @@ const playerCounts = Array.from(
     select,
     textarea {
       width: 100%;
+      min-width: 0;
       padding: 0.625rem 0.75rem;
       font: inherit;
       color: var(--clr-ink-10);

@@ -43,7 +43,7 @@ const { copy } = Astro.props;
       display: grid;
       gap: 2rem;
 
-      @media (width > 56.25rem) {
+      @media (width > 47.5rem) {
         grid-template-columns: repeat(12, 1fr);
         grid-template-rows: auto 1fr;
         column-gap: 1.5rem;
@@ -52,7 +52,7 @@ const { copy } = Astro.props;
     }
 
     h2 {
-      @media (width > 56.25rem) {
+      @media (width > 47.5rem) {
         grid-column: 7 / -1;
         grid-row: 1;
         align-self: start;
@@ -63,14 +63,19 @@ const { copy } = Astro.props;
     .about__photo-container {
       padding: 0.5rem;
 
-      @media (width <= 56.25rem) {
+      @media (width <= 47.5rem) {
         max-width: 26rem;
       }
 
-      @media (width > 56.25rem) {
+      @media (width > 47.5rem) {
         grid-column: 1 / span 5;
         grid-row: 1 / span 2;
         margin-top: -4rem;
+      }
+
+      @media (47.5rem < width <= 56.25rem) {
+        grid-column: 1 / span 6;
+        margin-top: 0;
       }
 
       .cmp-photo {
@@ -83,7 +88,7 @@ const { copy } = Astro.props;
       gap: 1.25rem;
       max-width: 60ch;
 
-      @media (width > 56.25rem) {
+      @media (width > 47.5rem) {
         grid-column: 7 / -1;
         grid-row: 2;
         align-self: start;

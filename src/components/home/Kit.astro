@@ -55,6 +55,14 @@ const drawings = {
 };
 
 const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
+let nextRow = 1;
+items.forEach((item, index) => {
+  if (index % 2) return;
+  const pair = [item, items[index + 1]].filter(Boolean);
+  const span = Math.max(...pair.map((pairItem) => pairItem.rows));
+  pair.forEach((pairItem) => Object.assign(pairItem, { row: nextRow, span }));
+  nextRow += span;
+});
 ---
 
 <section id="included" class="kit-section cmp-velvet" aria-labelledby="kit-heading">
@@ -70,7 +78,10 @@ const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
     <div class="kit__mat-container">
       <ul class="kit__mat">
         {items.map((item) => (
-          <li class="kit__item-block" style={`--w: ${item.w}; --h: ${item.h}; --rows: ${item.rows}`}>
+          <li
+            class="kit__item-block"
+            style={`--w: ${item.w}; --h: ${item.h}; --rows: ${item.rows}; --row: ${item.row}; --span: ${item.span}`}
+          >
             <svg
               class="kit__item-drawing"
               viewBox={`0 0 ${item.w * 100} ${item.h * 100}`}
@@ -106,6 +117,7 @@ const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
 
     .kit__grid-container {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
 
       @media (width > 64rem) {
@@ -142,7 +154,7 @@ const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
 
       @media (width > 47.5rem) {
         --cell: 3.5rem;
-        --cols: 13;
+        --cols: 12;
       }
 
       @media (width > 64rem) {
@@ -177,7 +189,7 @@ const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
       -8px 18px 40px rgb(10 0 3 / 0.6),
       inset 0 0 0 1px rgb(226 169 72 / 0.18);
 
-    @media (width > 64rem) {
+    @media (width > 47.5rem) {
       margin-inline: 0;
     }
 
@@ -190,24 +202,20 @@ const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
       align-items: start;
 
       @media (width > 47.5rem) {
-        --draw: 3;
-        grid-column: span 5;
         grid-row: span var(--rows);
-        margin-left: var(--cell);
       }
 
       @media (width > 64rem) {
+        --draw: 3;
         grid-column: span 8;
+        grid-row: var(--row) / span var(--span);
+        margin-left: var(--cell);
       }
 
       &:nth-child(2n + 1) {
-        @media (width > 47.5rem) {
-          grid-column: 2 / span 5;
-          margin-left: 0;
-        }
-
         @media (width > 64rem) {
           grid-column: 2 / span 7;
+          margin-left: 0;
         }
       }
 
@@ -243,6 +251,10 @@ const items = copy.items.map((item) => ({ ...item, ...drawings[item.key] }));
     margin: -2rem 1rem 0 auto;
     padding: 1.25rem 1.5rem 1.5rem;
     rotate: 2deg;
+
+    @media (width > 47.5rem) {
+      margin: -2rem 0 0 calc(var(--cols) * var(--cell) - 18rem);
+    }
 
     @media (width > 64rem) {
       position: absolute;

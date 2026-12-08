@@ -375,16 +375,17 @@ const tallWaves = Array.from({ length: 16 }, (_, i) => [i % 2 ? 72 : 98, 70 + i 
     }
 
     .prices__strip-wide {
-      @media (width <= 37.5rem) {
+      @media (width <= 47.5rem) {
         display: none;
       }
     }
 
     .prices__strip-tall {
+      display: block;
       max-width: 21rem;
       margin-inline: auto;
 
-      @media (width > 37.5rem) {
+      @media (width > 47.5rem) {
         display: none;
       }
     }

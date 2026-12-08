@@ -21,11 +21,10 @@ document.addEventListener("astro:page-load", async () => {
     gsap.from(mat.querySelectorAll(".kit__item-drawing"), {
       scale: 1.12,
       opacity: 0,
-      filter: "drop-shadow(10px 18px 12px rgb(0 0 0 / 0.2))",
       duration: 0.7,
       ease: "power2.out",
       stagger: 0.08,
-      clearProps: "transform,opacity,filter",
+      clearProps: "transform,opacity",
       scrollTrigger: { trigger: mat, start: "top 70%", once: true },
     });
   });

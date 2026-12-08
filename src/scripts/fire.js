@@ -3,6 +3,7 @@
 const particles = [];
 const waves = [];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const smallScreen = window.matchMedia("(width <= 56.25rem)");
 const flameColours = ["255 246 214", "255 212 110", "255 150 60", "232 80 31", "150 28 18"];
 const sprites = [];
 let canvas;
@@ -117,6 +118,7 @@ function start() {
 }
 
 function add(x, y, options) {
+  if (smallScreen.matches && Math.random() < 0.45) return;
   particles.push({
     x: mode.fixed ? x : x + window.scrollX,
     y: mode.fixed ? y : y + window.scrollY,

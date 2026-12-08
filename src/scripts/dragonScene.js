@@ -37,6 +37,13 @@ document.addEventListener("astro:page-load", () => {
   const stages = document.querySelectorAll("[data-dragon]");
   if (!stages.length) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (lowPower()) {
+    stages.forEach((stage) => stage.classList.add("is-static"));
+    const ready = () => stages.forEach((stage) => stage.dispatchEvent(new Event("dragon:ready")));
+    document.addEventListener("intro:dragon", ready, { once: true });
+    cleanups.push(() => document.removeEventListener("intro:dragon", ready));
+    return;
+  }
 
   loader = new IntersectionObserver(
     (entries) => {
@@ -63,6 +70,16 @@ document.addEventListener("astro:page-load", () => {
     watcher.observe(stage);
   });
 });
+
+function lowPower() {
+  const connection = navigator.connection;
+  return (
+    (navigator.hardwareConcurrency || 8) <= 4 ||
+    (navigator.deviceMemory || 8) <= 4 ||
+    Boolean(connection?.saveData) ||
+    /2g/.test(connection?.effectiveType || "")
+  );
+}
 
 function introCue() {
   const html = document.documentElement;

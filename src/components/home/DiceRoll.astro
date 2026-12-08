@@ -114,13 +114,17 @@ const { copy } = Astro.props;
 
     .dice__controls-container {
       grid-area: controls;
+      align-self: start;
       padding-top: 1.25rem;
 
       .dice__result {
-        min-height: 3.2em;
         margin-top: 1rem;
         max-width: 48ch;
         font-weight: var(--fw-medium);
+
+        &:empty {
+          margin-top: 0;
+        }
 
         &.is-nat20 {
           color: var(--clr-flame-30);

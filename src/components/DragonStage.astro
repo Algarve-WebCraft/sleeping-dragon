@@ -44,7 +44,7 @@ const poster = state === "awake" ? awakePoster : asleepPoster;
       object-fit: contain;
     }
 
-    &[data-dragon="awake"]:not(.is-failed) img {
+    &[data-dragon="awake"]:not(.is-failed, .is-static) img {
       @media (prefers-reduced-motion: no-preference) {
         visibility: hidden;
       }

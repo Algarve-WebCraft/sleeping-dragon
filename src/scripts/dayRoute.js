@@ -119,7 +119,7 @@ function buildRoute(section) {
     context.drawImage(fog, 0, 0);
     context.restore();
     context.globalCompositeOperation = "destination-out";
-    samples.forEach((sample) => sample.length <= length && clearAt(sample.x, sample.y, 190));
+    samples.forEach((sample, index) => index % 4 === 0 && sample.length <= length && clearAt(sample.x, sample.y, 190));
     stops.forEach(([x, y], index) => stopLengths[index] <= length + 1 && clearAt(x, y + 20, 300));
     clearAt(point.x, point.y, 230);
     context.globalCompositeOperation = "source-over";
@@ -167,7 +167,7 @@ function buildRoute(section) {
         pin: true,
         start: "center 54%",
         end: "+=330%",
-        scrub: 0.6,
+        scrub: 1.4,
       },
     });
 
@@ -197,8 +197,8 @@ function buildRoute(section) {
           if (!self.isActive) return;
           gsap.to(state, {
             length: stopLengths[index],
-            duration: 0.6,
-            ease: "power2.inOut",
+            duration: 1.4 + (Math.abs(stopLengths[index] - state.length) / total) * 4,
+            ease: "power1.inOut",
             overwrite: true,
             onUpdate: render,
           });
