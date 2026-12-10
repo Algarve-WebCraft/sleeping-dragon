@@ -7,15 +7,15 @@ const { class: className } = Astro.props;
 
 <a class:list={["credit", className]} href="https://algarvewebcraft.com" rel="nofollow" aria-label="Algarve WebCraft">
   <span aria-hidden="true">{t("footer.credit")}</span>
-  <img src="/assets/logos/algarve-webcraft-logo.webp" alt="" width="36" height="36" loading="lazy" />
+  <img src="/assets/logos/algarve-webcraft-logo.webp" alt="" width="28" height="28" loading="lazy" />
 </a>
 
 <style>
   .credit {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    font-size: var(--fs-20);
+    gap: 0.5rem;
+    font-size: var(--fs-16);
     color: rgb(246 232 210 / 0.85);
     transition: color 0.2s ease;
 

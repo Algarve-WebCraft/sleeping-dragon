@@ -1,9 +1,11 @@
 ---
+import Copyright from "../Copyright.astro";
 import Credit from "../Credit.astro";
 ---
 
 <footer id="footer" class="footer-section cmp-velvet">
   <div class="wrapper wrapper--wide">
+    <Copyright />
     <Credit />
   </div>
 </footer>
@@ -17,7 +19,9 @@ import Credit from "../Credit.astro";
 
     .wrapper {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
     }
   }
 </style>

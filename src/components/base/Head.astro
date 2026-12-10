@@ -47,6 +47,16 @@ const homePaths = Object.keys(languages).map((code) => getLocalizedPath(code, "h
     const isHome = homePaths.includes(path);
 
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const connection = navigator.connection;
+    const saveData = Boolean(connection?.saveData) || /2g/.test(connection?.effectiveType || "");
+
+    const applyLite = () => {
+      if (reducedMotion || saveData || sessionStorage.getItem("fx-lite") === "true") {
+        document.documentElement.classList.add("fx-lite");
+      }
+    };
+    applyLite();
+    document.addEventListener("astro:after-swap", applyLite);
 
     if (isHome && !reducedMotion && sessionStorage.getItem("home-intro-complete") !== "true") {
       document.documentElement.classList.add("home-intro-pending");

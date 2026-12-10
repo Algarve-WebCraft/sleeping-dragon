@@ -1,10 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import asleepPoster from "../assets/images/dragon-asleep.webp";
-import awakePoster from "../assets/images/dragon-awake.webp";
 
-const { state = "asleep", watch, motto, priority = false, class: className } = Astro.props;
-const poster = state === "awake" ? awakePoster : asleepPoster;
+const { state = "asleep", poster = asleepPoster, watch, motto, priority = false, class: className } = Astro.props;
 ---
 
 <div
@@ -42,12 +40,6 @@ const poster = state === "awake" ? awakePoster : asleepPoster;
 
     img {
       object-fit: contain;
-    }
-
-    &[data-dragon="awake"]:not(.is-failed, .is-static) img {
-      @media (prefers-reduced-motion: no-preference) {
-        visibility: hidden;
-      }
     }
 
     canvas {

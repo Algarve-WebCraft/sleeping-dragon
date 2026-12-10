@@ -1,0 +1,16 @@
+---
+import { business } from "../data/business.js";
+
+const year = new Date().getFullYear();
+---
+
+<p class="copyright">
+  &copy; {year} {business.name}
+</p>
+
+<style>
+  .copyright {
+    font-size: var(--fs-16);
+    color: rgb(246 232 210 / 0.85);
+  }
+</style>

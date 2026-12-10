@@ -1,5 +1,7 @@
 "use strict";
 
+import { isLite } from "./effects.js";
+
 const particles = [];
 const waves = [];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -278,7 +280,7 @@ export function warm() {
 }
 
 export function canBurn() {
-  return !reducedMotion.matches;
+  return !reducedMotion.matches && !isLite();
 }
 
 export function flameLine(left, right, y, { height = 1, count = 70, paper = false } = {}) {

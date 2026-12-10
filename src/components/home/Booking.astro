@@ -2,6 +2,7 @@
 import { getLocale, getLocalizedPath } from "@i18n/utils";
 import { business } from "../../data/business.js";
 import DragonStage from "../DragonStage.astro";
+import Copyright from "../Copyright.astro";
 import Credit from "../Credit.astro";
 import BurntPaper from "../BurntPaper.astro";
 
@@ -125,8 +126,11 @@ const playerCounts = Array.from(
   </div>
 
   <div class="book__finale-container">
-    <DragonStage state="awake" watch=".book__form" motto={copy.motto} class="book__stage" />
-    <Credit class="book__credit" />
+    <DragonStage state="awake" watch=".book__form" motto={copy.motto} poster={copy.poster} class="book__stage" />
+    <div class="book__legal-container">
+      <Copyright />
+      <Credit />
+    </div>
   </div>
 </section>
 
@@ -212,11 +216,15 @@ const playerCounts = Array.from(
         padding-bottom: 4rem;
       }
 
-      .book__credit {
+      .book__legal-container {
         position: absolute;
-        right: clamp(1rem, 3.5vw, 3rem);
+        inset-inline: clamp(1rem, 3.5vw, 3rem);
         bottom: 1.25rem;
         z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
       }
     }
 

@@ -39,8 +39,12 @@ document.addEventListener("astro:page-load", async () => {
     summary.addEventListener(
       "click",
       (event) => {
-        event.preventDefault();
         burning.get(details)?.progress(1);
+        if (!canBurn()) {
+          items.filter((other) => other !== details).forEach((other) => (other.open = false));
+          return;
+        }
+        event.preventDefault();
         const opening = !details.open;
         if (opening) {
           items.filter((other) => other !== details && other.open).forEach((other) => burn(other, false, true));

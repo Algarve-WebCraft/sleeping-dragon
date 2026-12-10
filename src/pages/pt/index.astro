@@ -1,6 +1,7 @@
 ---
 import Home from "../../components/pages/Home.astro";
 import { business } from "../../data/business.js";
+import awakePoster from "../../assets/images/dragon-awake-pt.webp";
 
 const { prices, players, times } = business;
 
@@ -218,6 +219,7 @@ const copy = {
   book: {
     title: "Marque o seu dia",
     motto: "Em Steve confiamos",
+    poster: awakePoster,
     lead: "Envie-me os detalhes e respondo no prazo de um dia a dizer se a data está livre. Nada fica marcado até o sinal estar pago.",
     fields: {
       date: "Data",

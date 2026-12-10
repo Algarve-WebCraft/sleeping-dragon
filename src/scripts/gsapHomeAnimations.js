@@ -23,23 +23,11 @@ export function gsapOpeningHomeAnimations() {
     const box = stage.getBoundingClientRect();
     puff(box.left + box.width / 2, box.top + box.height * 0.55, box.width / 800);
   };
-  const awaitDragon = () => {
-    const resume = () => {
-      fallback.kill();
-      stage.removeEventListener("dragon:ready", resume);
-      timeline.play();
-    };
-    const fallback = gsap.delayedCall(2.5, resume);
-    stage.addEventListener("dragon:ready", resume);
-    html.dataset.introCue = "dragon";
-    document.dispatchEvent(new Event("intro:dragon"));
-  };
 
-  const timeline = gsap
+  gsap
     .timeline({
       onComplete: () => {
         title.revert();
-        delete html.dataset.introCue;
         html.classList.remove("home-intro-pending");
         body.classList.add("home-intro-complete");
         sessionStorage.setItem("home-intro-complete", "true");
@@ -69,7 +57,6 @@ export function gsapOpeningHomeAnimations() {
       { y: 30, opacity: 0, duration: 1.1, stagger: 0.15, ease: "power3.out", clearProps: "transform,opacity" },
       1.4,
     )
-    .addPause(2.3, awaitDragon)
     .call(smokeOverDragon, null, 2.35)
     .fromTo(
       stage,

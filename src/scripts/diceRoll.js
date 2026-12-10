@@ -1,6 +1,7 @@
 "use strict";
 
 import { sparks, explode, curse } from "./fire.js";
+import { isLite, fallBack, afterIdle, watchdog } from "./effects.js";
 
 let gsap;
 let die;
@@ -13,6 +14,13 @@ function stop() {
 }
 
 document.addEventListener("astro:before-swap", stop);
+document.addEventListener("fx:lite", () => {
+  if (!die) return;
+  stop();
+  const tray = document.querySelector(".dice__tray");
+  tray.querySelector(".dice__canvas").hidden = true;
+  tray.querySelector(".dice__flat").style.display = "";
+});
 
 document.addEventListener("astro:page-load", () => {
   stop();
@@ -74,6 +82,8 @@ document.addEventListener("astro:page-load", () => {
       await die.roll(roll);
     } else {
       flatNumber.textContent = String(roll);
+      flat.classList.add("is-rolled");
+      flat.addEventListener("animationend", () => flat.classList.remove("is-rolled"), { once: true });
     }
 
     result.textContent = describe(roll);
@@ -91,24 +101,36 @@ document.addEventListener("astro:page-load", () => {
     }
   };
 
-  if (reducedMotion) return;
+  if (reducedMotion || isLite()) return;
 
   observer = new IntersectionObserver(
     async (entries) => {
       if (!entries[0].isIntersecting) return;
       observer.disconnect();
+      await afterIdle();
+      if (!tray.isConnected || isLite()) return;
 
-      try {
+      let created;
+      const load = async () => {
         const [THREE, gsapModule] = await Promise.all([import("three"), gsap ? null : import("gsap")]);
         gsap ??= gsapModule.gsap;
         await document.fonts.ready;
-        if (!tray.isConnected) return;
-        die = createDie(THREE, canvas, tray);
-        canvas.hidden = false;
-        flat.style.display = "none";
+        if (!tray.isConnected || isLite()) return;
+        created = createDie(THREE, canvas, tray);
+      };
+      try {
+        await watchdog(load(), fallBack);
       } catch {
-        die = null;
+        fallBack();
       }
+      if (!created) return;
+      if (!tray.isConnected || isLite()) {
+        created.destroy();
+        return;
+      }
+      die = created;
+      canvas.hidden = false;
+      flat.style.display = "none";
     },
     { rootMargin: "100% 0px" },
   );

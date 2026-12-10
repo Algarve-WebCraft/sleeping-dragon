@@ -1,6 +1,7 @@
 ---
 import Home from "../components/pages/Home.astro";
 import { business } from "../data/business.js";
+import awakePoster from "../assets/images/dragon-awake.webp";
 
 const { prices, players, times } = business;
 
@@ -199,6 +200,7 @@ const copy = {
   book: {
     title: "Book your day",
     motto: "In Steve we trust",
+    poster: awakePoster,
     lead: "Send me the details and I'll reply within a day to say whether the date is free. Nothing is booked until the deposit is paid.",
     fields: {
       date: "Date",

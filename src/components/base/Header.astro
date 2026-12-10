@@ -87,12 +87,8 @@ const navSections = ["the-day", "included", "prices", "faq"];
       position: sticky;
       animation: slideDown 0.8s ease-out;
 
-      .header__container {
-        background: linear-gradient(rgb(22 3 6 / 0.95) 45%, rgb(22 3 6 / 0));
-      }
-
       .header__scroll-container {
-        box-shadow: 0 14px 30px -10px rgb(10 0 3 / 0.85);
+        filter: drop-shadow(0 8px 10px rgb(10 0 3 / 0.75));
       }
     }
 
@@ -113,8 +109,8 @@ const navSections = ["the-day", "included", "prices", "faq"];
       margin-inline: 0.5rem;
       padding-inline: 1rem 0.5rem;
       isolation: isolate;
-      box-shadow: 0 8px 22px -10px rgb(10 0 3 / 0.7);
-      transition: box-shadow 0.4s ease;
+      filter: drop-shadow(0 6px 8px rgb(10 0 3 / 0.5));
+      transition: filter 0.4s ease;
       --unroll: 1;
 
       @media (width > 56.25rem) {
@@ -465,7 +461,6 @@ const navSections = ["the-day", "included", "prices", "faq"];
   let isStickyHeaderInitialized = false;
   let sectionObserver;
   const desktopQuery = window.matchMedia("(width > 56.25rem)");
-  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   document.addEventListener("astro:page-load", () => {
     activateHamburgerMenu();
@@ -509,31 +504,14 @@ const navSections = ["the-day", "included", "prices", "faq"];
       event.preventDefault();
       closeMenu();
 
-      const behavior = reducedMotionQuery.matches ? "auto" : "smooth";
-
       if (!target) {
-        window.scrollTo({ top: 0, behavior });
+        window.scrollTo({ top: 0, behavior: "instant" });
         if (window.location.hash) history.replaceState(history.state, "", url.pathname + url.search);
         return;
       }
 
-      target.scrollIntoView({ behavior, block: "start" });
+      target.scrollIntoView({ behavior: "instant", block: "start" });
       history.replaceState(history.state, "", url.hash);
-
-      if (behavior === "smooth") {
-        const settledTop =
-          (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
-          (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
-
-        window.addEventListener(
-          "scrollend",
-          () => {
-            const offset = target.getBoundingClientRect().top - settledTop;
-            if (Math.abs(offset) > 1 && Math.abs(offset) < 160) target.scrollIntoView({ behavior, block: "start" });
-          },
-          { once: true },
-        );
-      }
 
       if (!target.matches("a[href], button, input, select, textarea, [tabindex]"))
         target.setAttribute("tabindex", "-1");
