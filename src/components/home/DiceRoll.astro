@@ -15,7 +15,11 @@ const { copy } = Astro.props;
       data-results={JSON.stringify(copy.results)}
       data-roll-again={copy.rollAgain}
     >
-      <p class="dice__scenario">{copy.scenarios[0].text}</p>
+      <p class="dice__scenario">
+        {copy.scenarios.map((scenario, index) => (
+          <span class:list={{ "is-current": index === 0 }}>{scenario.text}</span>
+        ))}
+      </p>
 
       <div class="dice__tray">
         <div class="dice__shadow"></div>
@@ -104,12 +108,21 @@ const { copy } = Astro.props;
 
     .dice__scenario {
       grid-area: scenario;
+      display: grid;
       margin-top: 2rem;
       padding-top: 0.25rem;
       font-family: var(--ff-grenze);
       font-size: var(--fs-24);
       font-weight: var(--fw-medium);
       line-height: var(--lh-110);
+
+      span {
+        grid-area: 1 / 1;
+
+        &:not(.is-current) {
+          visibility: hidden;
+        }
+      }
     }
 
     .dice__controls-container {
@@ -160,6 +173,7 @@ const { copy } = Astro.props;
 
       @media (width > 56.25rem) {
         width: min(100%, 30rem);
+        align-self: start;
         margin-top: 0;
       }
 

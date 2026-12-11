@@ -36,11 +36,11 @@ function buildRoute(section) {
   const stops = JSON.parse(section.dataset.stops);
   const moments = JSON.parse(section.dataset.moments);
 
-  const total = line.getTotalLength();
+  const route = measureRoute(line.getAttribute("d"));
+  const total = route.at(-1).length;
   const samples = [];
   for (let length = 0; length <= total; length += 6) {
-    const { x, y } = line.getPointAtLength(length);
-    samples.push({ length, x, y });
+    samples.push({ length, ...pointAt(route, length) });
   }
   const stopLengths = stops.map(([x, y], index) => {
     const after = index === stops.length - 1 ? total * 0.5 : 0;
@@ -108,7 +108,7 @@ function buildRoute(section) {
 
   function render() {
     const length = state.length;
-    const point = line.getPointAtLength(length);
+    const point = pointAt(route, length);
 
     mask.setAttribute("stroke-dashoffset", String(total - length));
     token.setAttribute("transform", `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
@@ -224,4 +224,33 @@ function buildRoute(section) {
     token.setAttribute("transform", `translate(${stops[0].join(" ")})`);
     items.forEach((item) => item.classList.remove("is-current"));
   };
+}
+
+// getPointAtLength() re-measures the whole path on every call, which blocked phones for over a second.
+function measureRoute(d) {
+  const [x, y, ...curves] = d.match(/-?[\d.]+/g).map(Number);
+  const points = [{ length: 0, x, y }];
+  for (let i = 0; i < curves.length; i += 6) {
+    const { x: x0, y: y0 } = points.at(-1);
+    const [x1, y1, x2, y2, x3, y3] = curves.slice(i, i + 6);
+    for (let step = 1; step <= 32; step++) {
+      const t = step / 32;
+      const u = 1 - t;
+      const px = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3;
+      const py = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3;
+      const last = points.at(-1);
+      points.push({ length: last.length + Math.hypot(px - last.x, py - last.y), x: px, y: py });
+    }
+  }
+  return points;
+}
+
+function pointAt(points, length) {
+  const index = points.findIndex((point) => point.length >= length);
+  if (index === -1) return points.at(-1);
+  if (index === 0) return points[0];
+  const a = points[index - 1];
+  const b = points[index];
+  const t = (length - a.length) / (b.length - a.length);
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }

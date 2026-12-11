@@ -63,7 +63,7 @@ document.addEventListener("astro:page-load", () => {
 
     if (hasRolled) {
       scenarioIndex = (scenarioIndex + 1) % scenarios.length;
-      scenarioLine.textContent = scenarios[scenarioIndex].text;
+      [...scenarioLine.children].forEach((line, index) => line.classList.toggle("is-current", index === scenarioIndex));
     }
 
     const roll = Math.floor(Math.random() * 20) + 1;

@@ -5,9 +5,9 @@ const t = useTranslations(getLocale(Astro.currentLocale));
 const { class: className } = Astro.props;
 ---
 
-<a class:list={["credit", className]} href="https://algarvewebcraft.com" rel="nofollow" aria-label="Algarve WebCraft">
-  <span aria-hidden="true">{t("footer.credit")}</span>
-  <img src="/assets/logos/algarve-webcraft-logo.webp" alt="" width="28" height="28" loading="lazy" />
+<a class:list={["credit", className]} href="https://algarvewebcraft.com" rel="nofollow">
+  <span>{t("footer.credit")}</span>
+  <img src="/assets/logos/algarve-webcraft-logo.webp" alt="Algarve WebCraft" width="28" height="28" loading="lazy" />
 </a>
 
 <style>
